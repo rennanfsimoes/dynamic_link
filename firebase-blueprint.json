@@ -1,0 +1,378 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated Dynamic Link account record (PII restricted to owner and admin).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254
+        },
+        "firstName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "lastName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "preferredLocale": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "email", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile details nested under a user account.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 40
+        },
+        "picture": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "name", "dateOfBirth", "createdAt", "updatedAt"]
+    },
+    "App": {
+      "title": "App",
+      "description": "Registered mobile/web application owning dynamic link domains and platform configs.",
+      "type": "object",
+      "properties": {
+        "ownerUserId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "dynamicLinkDomain": {
+          "type": "string",
+          "maxLength": 253
+        },
+        "deletedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerUserId", "name", "slug", "isActive", "createdAt", "updatedAt"]
+    },
+    "AppPlatform": {
+      "title": "AppPlatform",
+      "description": "Native Android/iOS platform configuration for Universal Links and App Links.",
+      "type": "object",
+      "properties": {
+        "appId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUserId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["android", "ios"]
+        },
+        "packageName": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "androidSha256CertFingerprint": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "iosBundleId": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "appleAppTeamId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "androidStoreLink": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "iosStoreLink": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["appId", "ownerUserId", "platform", "createdAt", "updatedAt"]
+    },
+    "DynamicLink": {
+      "title": "DynamicLink",
+      "description": "Smart routing rule with fallback target URL and platform deep link overrides.",
+      "type": "object",
+      "properties": {
+        "appId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUserId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetUrl": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "platformOverrides": {
+          "type": "object"
+        },
+        "expiration": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "usageLimit": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["appId", "ownerUserId", "name", "slug", "targetUrl", "createdAt", "updatedAt"]
+    },
+    "LinkEvent": {
+      "title": "LinkEvent",
+      "description": "Click telemetry event associated with a dynamic link.",
+      "type": "object",
+      "properties": {
+        "dynamicLinkId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerUserId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["click"]
+        },
+        "platform": {
+          "type": "string",
+          "enum": ["ios", "android", "web"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["dynamicLinkId", "ownerUserId", "eventType", "platform", "createdAt"]
+    },
+    "Subscription": {
+      "title": "Subscription",
+      "description": "Billing subscription status for a user account.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "planId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "trialing", "canceled", "past_due", "incomplete"]
+        },
+        "currentPeriodStart": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "currentPeriodEnd": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cancelAtPeriodEnd": {
+          "type": "boolean"
+        },
+        "quantity": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "planId", "status", "currentPeriodStart", "currentPeriodEnd", "createdAt", "updatedAt"]
+    },
+    "Plan": {
+      "title": "Plan",
+      "description": "Public subscription tier metadata.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "monthlyCostCents": {
+          "type": "integer"
+        },
+        "currency": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "maxApps": {
+          "type": "integer"
+        },
+        "maxDynamicLinksPerMonth": {
+          "type": "integer"
+        },
+        "isPublic": {
+          "type": "boolean"
+        },
+        "interval": {
+          "type": "string",
+          "enum": ["month", "year"]
+        }
+      },
+      "required": ["name", "slug", "monthlyCostCents", "currency", "maxApps", "isPublic", "interval"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "Private user account documents indexed by Firebase Auth UID."
+    },
+    "/users/{userId}/profiles/{profileId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profile details restricted to account owner and admins."
+    },
+    "/users/{userId}/subscriptions/{subscriptionId}": {
+      "schema": { "$ref": "#/entities/Subscription" },
+      "description": "Read-only user subscription status synced from billing."
+    },
+    "/apps/{appId}": {
+      "schema": { "$ref": "#/entities/App" },
+      "description": "User-owned dynamic link applications."
+    },
+    "/apps/{appId}/platforms/{platformId}": {
+      "schema": { "$ref": "#/entities/AppPlatform" },
+      "description": "Android and iOS deep linking configuration under a parent app."
+    },
+    "/dynamic_links/{linkId}": {
+      "schema": { "$ref": "#/entities/DynamicLink" },
+      "description": "Smart dynamic link routing rules owned by an app owner."
+    },
+    "/dynamic_links/{linkId}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/LinkEvent" },
+      "description": "Click telemetry events scoped to a dynamic link."
+    },
+    "/plans/{planId}": {
+      "schema": { "$ref": "#/entities/Plan" },
+      "description": "Publicly readable subscription plan definitions."
+    }
+  }
+}

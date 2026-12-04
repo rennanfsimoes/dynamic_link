@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useMemo, useState } from 'react';
 import { User, UserProfile } from '../models';
 
 interface PaginationState {
@@ -31,15 +31,18 @@ export const UserManagementProvider = ({
   const [users, setUsers] = useState<UserWithProfile[]>([]);
   const [pagination, setPagination] = useState<PaginationState | null>(null);
 
+  const value = useMemo(
+    () => ({
+      users,
+      setUsers,
+      pagination,
+      setPagination,
+    }),
+    [users, pagination]
+  );
+
   return (
-    <UserManagementContext.Provider
-      value={{
-        users,
-        setUsers,
-        pagination,
-        setPagination,
-      }}
-    >
+    <UserManagementContext.Provider value={value}>
       {children}
     </UserManagementContext.Provider>
   );

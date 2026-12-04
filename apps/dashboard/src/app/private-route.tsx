@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   Navigate,
   Outlet,
@@ -25,106 +25,135 @@ export function PrivateRoute() {
   ] = getUserCompleteData();
   const [afterSignupDashboardMutation] = afterSignupDashboard();
 
+  const userDataRef = useRef(userData);
+  userDataRef.current = userData;
+
+  const processedRef = useRef<{
+    uid: string;
+    data: typeof userCompleteData;
+  } | null>(null);
+
   useEffect(() => {
-    if (userFirebase && !userCompleteData) {
-      const { uid } = userFirebase;
-      const loadUserData = async () => {
+    if (!userFirebase || userCompleteData) return;
+    let active = true;
+    const { uid } = userFirebase;
+    const loadUserData = async () => {
+      try {
         await loadUserCompleteDataQuery({
           variables: { id: uid },
         });
-      };
-      loadUserData();
-    }
+      } catch (err) {
+        if (!active) return;
+        if (err instanceof Error && err.name === 'AbortError') return;
+        console.error('Error loading user complete data:', err);
+      }
+    };
+    void loadUserData();
+    return () => {
+      active = false;
+    };
   }, [userFirebase, userCompleteData, loadUserCompleteDataQuery]);
 
   useEffect(() => {
-    if (userFirebase && userCompleteData) {
-      // Reset navigation flag when user changes
-      const { uid, email } = userFirebase;
+    if (!userFirebase || !userCompleteData) return;
 
-      const loadUserData = async () => {
-        try {
-          const user = userCompleteData.user_by_pk;
-          const profileData = userCompleteData.user_profile?.[0] || null;
-          const subscriptionData = userCompleteData.subscription?.[0] || null;
-          const role = userCompleteData.getRoles?.role;
-
-          if (user && role && !['system-admin', 'user'].includes(role)) {
-            console.error('User exists, but has no valid role!!!', {
-              user,
-              role,
-            });
-            toast.error('Usuário não tem acesso a esta aplicação!');
-            await logout();
-            navigate('/');
-          }
-
-          if (!user && role && role !== 'user') {
-            console.error('After user signup? User has no valid role!!!', {
-              user,
-              role,
-            });
-            toast.error(
-              'Usuário não tem acesso a esta aplicação! Entre em contato com o suporte.'
-            );
-            await logout();
-            navigate('/');
-          }
-
-          if (!user) {
-            if (userData?.user.id === uid) return;
-            try {
-              const result = await afterSignupDashboardMutation();
-              if (result.data?.afterSignupDashboard?.success) {
-                await refreshToken();
-              }
-            } catch (error) {
-              console.error('Error preparing signup claims', error);
-            }
-            setData({
-              user: {
-                id: uid,
-                email: email ?? '',
-                created_at: '',
-                updated_at: '',
-              },
-              profile: null,
-              role: 'user',
-              subscription: null,
-              hasActivePlan: false,
-              hasAccount: false,
-            });
-          } else {
-            const isActive =
-              subscriptionData &&
-              ['active', 'trialing'].includes(subscriptionData.status) &&
-              new Date(subscriptionData.current_period_end) > new Date();
-
-            const userData: UserData = {
-              user,
-              profile: profileData,
-              role: role ?? 'user',
-              subscription: subscriptionData,
-              hasActivePlan: isActive || false,
-              hasAccount: true,
-            };
-
-            setData(userData);
-          }
-        } catch (error) {
-          console.error('Error loading user data', {
-            userFirebase,
-            error,
-          });
-        }
-      };
-
-      loadUserData();
+    const { uid, email } = userFirebase;
+    if (
+      processedRef.current?.uid === uid &&
+      processedRef.current?.data === userCompleteData
+    ) {
+      return;
     }
+    processedRef.current = { uid, data: userCompleteData };
+
+    let active = true;
+    const loadUserData = async () => {
+      try {
+        const user = userCompleteData.user_by_pk;
+        const profileData = userCompleteData.user_profile?.[0] || null;
+        const subscriptionData = userCompleteData.subscription?.[0] || null;
+        const role = userCompleteData.getRoles?.role;
+
+        if (user && role && !['system-admin', 'user'].includes(role)) {
+          console.error('User exists, but has no valid role!!!', {
+            user,
+            role,
+          });
+          toast.error('Usuário não tem acesso a esta aplicação!');
+          await logout();
+          if (active) navigate('/', { replace: true });
+          return;
+        }
+
+        if (!user && role && role !== 'user') {
+          console.error('After user signup? User has no valid role!!!', {
+            user,
+            role,
+          });
+          toast.error(
+            'Usuário não tem acesso a esta aplicação! Entre em contato com o suporte.'
+          );
+          await logout();
+          if (active) navigate('/', { replace: true });
+          return;
+        }
+
+        if (!user) {
+          if (userDataRef.current?.user.id === uid) return;
+          try {
+            const result = await afterSignupDashboardMutation();
+            if (result.data?.afterSignupDashboard?.success) {
+              await refreshToken();
+            }
+          } catch (error) {
+            console.error('Error preparing signup claims', error);
+          }
+          if (!active) return;
+          setData({
+            user: {
+              id: uid,
+              email: email ?? '',
+              created_at: '',
+              updated_at: '',
+            },
+            profile: null,
+            role: 'user',
+            subscription: null,
+            hasActivePlan: false,
+            hasAccount: false,
+          });
+        } else {
+          const isActive =
+            subscriptionData &&
+            ['active', 'trialing'].includes(subscriptionData.status) &&
+            new Date(subscriptionData.current_period_end) > new Date();
+
+          const nextUserData: UserData = {
+            user,
+            profile: profileData,
+            role: role ?? 'user',
+            subscription: subscriptionData,
+            hasActivePlan: isActive || false,
+            hasAccount: true,
+          };
+
+          setData(nextUserData);
+        }
+      } catch (error) {
+        console.error('Error loading user data', {
+          userFirebase,
+          error,
+        });
+      }
+    };
+
+    void loadUserData();
+    return () => {
+      active = false;
+    };
   }, [
     userCompleteData,
     userFirebase,
-    userData,
     afterSignupDashboardMutation,
     refreshToken,
     setData,
@@ -134,33 +163,33 @@ export function PrivateRoute() {
 
   // Handle profile navigation
   useEffect(() => {
-    if (userData && !userData.profile && userFirebase) {
+    if (
+      userData &&
+      !userData.profile &&
+      userFirebase &&
+      location.pathname !== '/dashboard/complete-profile'
+    ) {
       const subscribeTo = params.get('subscribeTo');
       navigate(
         `/dashboard/complete-profile${
           subscribeTo ? `?subscribeTo=${subscribeTo}` : ''
-        }`
+        }`,
+        { replace: true }
       );
     }
-  }, [userData, userFirebase, navigate, params]);
+  }, [userData, userFirebase, location.pathname, navigate, params]);
 
   // Handle subscription-based redirects
   useEffect(() => {
-    if (
-      userData &&
-      userData.role &&
-      userData.profile &&
-      userFirebase &&
-      location
-    ) {
+    if (userData && userData.role && userData.profile && userFirebase) {
       const currentPath = location.pathname;
-      
+
       // Protected routes that require active subscription
       const protectedRoutes = ['/dashboard/apps', '/dashboard/dynamic-links'];
       const isProtectedRoute = protectedRoutes.some((route) =>
         currentPath.startsWith(route)
       );
-      
+
       // Allow access to subscription pages and subscription-required page
       const allowedWithoutSubscription = [
         '/dashboard/subscription',
@@ -174,7 +203,7 @@ export function PrivateRoute() {
 
       // If user doesn't have an active subscription and tries to access protected routes
       if (!userData.hasActivePlan && isProtectedRoute) {
-        navigate('/dashboard/subscription-required');
+        navigate('/dashboard/subscription-required', { replace: true });
         return;
       }
 
@@ -183,7 +212,7 @@ export function PrivateRoute() {
         userData.hasActivePlan &&
         currentPath === '/dashboard/subscription-required'
       ) {
-        navigate('/dashboard');
+        navigate('/dashboard', { replace: true });
         return;
       }
 
@@ -194,7 +223,7 @@ export function PrivateRoute() {
         !isProtectedRoute &&
         currentPath !== '/dashboard'
       ) {
-        navigate('/dashboard/subscription');
+        navigate('/dashboard/subscription', { replace: true });
       }
 
       // If user has an active plan and is on subscription pages (except success/cancel), redirect to dashboard
@@ -204,10 +233,10 @@ export function PrivateRoute() {
         !currentPath.includes('/success') &&
         !currentPath.includes('/cancel')
       ) {
-        navigate('/dashboard');
+        navigate('/dashboard', { replace: true });
       }
     }
-  }, [userData, userFirebase, location, navigate]);
+  }, [userData, userFirebase, location.pathname, navigate]);
 
   if (!userFirebase) {
     return <Navigate to="/login" replace />;

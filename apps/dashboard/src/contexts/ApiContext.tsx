@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { createContext, useContext } from 'react';
+import { createContext, useCallback, useContext, useMemo } from 'react';
 import { useAuth } from './AuthContext';
 
 interface ApiContextType {
@@ -10,24 +10,19 @@ const ApiContext = createContext<ApiContextType | undefined>(undefined);
 
 export const ApiProvider = ({ children }: { children: React.ReactNode }) => {
   const { token } = useAuth();
-  const getHeaders = () =>
-    token
-      ? {
-          Authorization: `Bearer ${token}`,
-        }
-      : {};
-  return (
-    <ApiContext.Provider
-      value={{
-        post: <Body, Response>(url: string, body?: Body) =>
-          axios
-            .post<Response>(url, body, { headers: getHeaders() })
-            .then((r) => r.data),
-      }}
-    >
-      {children}
-    </ApiContext.Provider>
+  const post = useCallback(
+    <Body, Response>(url: string, body?: Body) =>
+      axios
+        .post<Response>(url, body, {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        })
+        .then((r) => r.data),
+    [token]
   );
+
+  const value = useMemo(() => ({ post }), [post]);
+
+  return <ApiContext.Provider value={value}>{children}</ApiContext.Provider>;
 };
 
 export function useApi() {

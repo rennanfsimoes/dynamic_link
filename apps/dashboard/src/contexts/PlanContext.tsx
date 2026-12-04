@@ -8,6 +8,9 @@ function hasuraGraphqlUrl(endpoint: string | undefined) {
     .trim()
     .replace(/\/+$/, '')
     .replace(/\/v1\/graphql$/, '');
+  if (!origin || origin === 'https://dynamic-link.hasura.app') {
+    return '/v1/graphql';
+  }
   return `${origin}/v1/graphql`;
 }
 
@@ -22,9 +25,12 @@ export const PlanProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     let active = true;
+    const controller = new AbortController();
+
     fetch(hasuraGraphqlUrl(process.env.HASURA_DOMAIN), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
+      signal: controller.signal,
       body: JSON.stringify({
         query: `
           query LoadPlans {
@@ -49,14 +55,16 @@ export const PlanProvider = ({ children }: { children: React.ReactNode }) => {
       .then((payload: { data?: { plan?: Plan[] } }) => {
         if (active) setPlans(payload.data?.plan ?? []);
       })
-      .catch(() => {
+      .catch((error: unknown) => {
         if (!active) return;
-        console.error('Error PlanProvider initial load');
+        if (error instanceof Error && error.name === 'AbortError') return;
+        console.error('Error PlanProvider initial load', error);
         toast.error('Erro ao carregar planos');
         setPlans([]);
       });
     return () => {
       active = false;
+      controller.abort();
     };
   }, []);
 

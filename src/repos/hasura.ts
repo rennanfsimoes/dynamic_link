@@ -23,7 +23,12 @@ export class GraphQLRepository {
     baseURL = hasuraOrigin(process.env.HASURA_GRAPHQL_ENDPOINT),
     secret = process.env.HASURA_GRAPHQL_ADMIN_SECRET
   ) {
-    if (baseURL && secret) {
+    if (
+      baseURL &&
+      secret &&
+      secret !== "1" &&
+      baseURL !== "https://dynamic-link.hasura.app"
+    ) {
       this._http = axios.create({
         baseURL,
         headers: {

@@ -32,10 +32,15 @@ export default defineConfig(({ mode }) => {
   // the local Hasura URL.
   const modeEnv = readEnvFile(`.env.${mode}`);
   const modeLocalEnv = readEnvFile(`.env.${mode}.local`);
+  const envHasuraDomain =
+    process.env.HASURA_DOMAIN &&
+    process.env.HASURA_DOMAIN !== 'https://dynamic-link.hasura.app'
+      ? process.env.HASURA_DOMAIN
+      : '';
   const hasuraDomain =
     modeLocalEnv.HASURA_DOMAIN ||
     modeEnv.HASURA_DOMAIN ||
-    process.env.HASURA_DOMAIN ||
+    envHasuraDomain ||
     '';
   const publicLinkDomain =
     modeLocalEnv.PUBLIC_LINK_DOMAIN ||

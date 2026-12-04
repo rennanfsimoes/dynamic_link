@@ -2,8 +2,312 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Pillar 1 / Global Safety Net: Deny all by default
     match /{document=**} {
       allow read, write: if false;
+    }
+
+    // Shared hardened primitives
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_-]+$');
+    }
+
+    function isServerTime(ts) {
+      return ts is timestamp
+        && ts >= request.time - duration.value(60, 's')
+        && ts <= request.time + duration.value(60, 's');
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'rennanfsimoes@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['id', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'email', 'firstName', 'lastName', 'preferredLocale', 'createdAt', 'updatedAt'])
+        && isValidId(data.id)
+        && data.id == request.auth.uid
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+        && (!('firstName' in data) || (data.firstName is string && data.firstName.size() <= 100))
+        && (!('lastName' in data) || (data.lastName is string && data.lastName.size() <= 100))
+        && (!('preferredLocale' in data) || (data.preferredLocale is string && data.preferredLocale.size() <= 16))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserProfile(data) {
+      return data.keys().hasAll(['userId', 'name', 'dateOfBirth', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['userId', 'name', 'dateOfBirth', 'picture', 'createdAt', 'updatedAt'])
+        && isValidId(data.userId)
+        && data.userId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.dateOfBirth is string && data.dateOfBirth.size() >= 4 && data.dateOfBirth.size() <= 40
+        && (!('picture' in data) || data.picture == null || (data.picture is string && data.picture.size() <= 512))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidApp(data) {
+      return data.keys().hasAll(['ownerUserId', 'name', 'slug', 'isActive', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUserId', 'name', 'slug', 'description', 'isActive', 'dynamicLinkDomain', 'deletedAt', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerUserId)
+        && data.ownerUserId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 64 && data.slug.matches('^[a-z0-9-]+$')
+        && (!('description' in data) || data.description == null || (data.description is string && data.description.size() <= 500))
+        && data.isActive is bool
+        && (!('dynamicLinkDomain' in data) || data.dynamicLinkDomain == null || (data.dynamicLinkDomain is string && data.dynamicLinkDomain.size() <= 253))
+        && (!('deletedAt' in data) || data.deletedAt == null || data.deletedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppPlatform(data, appId) {
+      return data.keys().hasAll(['appId', 'ownerUserId', 'platform', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'appId', 'ownerUserId', 'platform', 'packageName',
+          'androidSha256CertFingerprint', 'iosBundleId', 'appleAppTeamId',
+          'androidStoreLink', 'iosStoreLink', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.appId)
+        && data.appId == appId
+        && isValidId(data.ownerUserId)
+        && data.ownerUserId == request.auth.uid
+        && data.platform in ['android', 'ios']
+        && (!('packageName' in data) || (data.packageName is string && data.packageName.size() <= 256))
+        && (!('androidSha256CertFingerprint' in data) || (data.androidSha256CertFingerprint is string && data.androidSha256CertFingerprint.size() <= 256))
+        && (!('iosBundleId' in data) || (data.iosBundleId is string && data.iosBundleId.size() <= 256))
+        && (!('appleAppTeamId' in data) || (data.appleAppTeamId is string && data.appleAppTeamId.size() <= 64))
+        && (!('androidStoreLink' in data) || (data.androidStoreLink is string && data.androidStoreLink.size() <= 512))
+        && (!('iosStoreLink' in data) || (data.iosStoreLink is string && data.iosStoreLink.size() <= 512))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDynamicLink(data) {
+      return data.keys().hasAll(['appId', 'ownerUserId', 'name', 'slug', 'targetUrl', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'appId', 'ownerUserId', 'name', 'slug', 'targetUrl',
+          'platformOverrides', 'expiration', 'usageLimit', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.appId)
+        && isValidId(data.ownerUserId)
+        && data.ownerUserId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 64 && data.slug.matches('^[a-zA-Z0-9_-]+$')
+        && data.targetUrl is string && data.targetUrl.size() >= 1 && data.targetUrl.size() <= 2048
+        && (!('platformOverrides' in data) || data.platformOverrides == null || (data.platformOverrides is map && data.platformOverrides.keys().size() <= 10))
+        && (!('expiration' in data) || data.expiration == null || data.expiration is timestamp)
+        && (!('usageLimit' in data) || data.usageLimit == null || (data.usageLimit is int && data.usageLimit > 0))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPlan(data) {
+      return data.keys().hasAll(['name', 'slug', 'monthlyCostCents', 'currency', 'maxApps', 'isPublic', 'interval'])
+        && data.keys().hasOnly(['name', 'slug', 'monthlyCostCents', 'currency', 'maxApps', 'maxDynamicLinksPerMonth', 'isPublic', 'interval'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 64 && data.slug.matches('^[a-z0-9-]+$')
+        && data.monthlyCostCents is int && data.monthlyCostCents >= 0
+        && data.currency is string && data.currency.size() >= 1 && data.currency.size() <= 10
+        && data.maxApps is int && data.maxApps >= 0
+        && (!('maxDynamicLinksPerMonth' in data) || data.maxDynamicLinksPerMonth == null || (data.maxDynamicLinksPerMonth is int && data.maxDynamicLinksPerMonth >= 0))
+        && data.isPublic is bool
+        && data.interval in ['month', 'year'];
+    }
+
+    function ownsActiveApp(appId) {
+      return exists(/databases/$(database)/documents/apps/$(appId))
+        && get(/databases/$(database)/documents/apps/$(appId)).data.ownerUserId == request.auth.uid
+        && (!('deletedAt' in get(/databases/$(database)/documents/apps/$(appId)).data) || get(/databases/$(database)/documents/apps/$(appId)).data.deletedAt == null);
+    }
+
+    // Startup connection check document
+    match /test/{docId} {
+      allow get: if isValidId(docId) && docId == 'connection';
+      allow list, create, update, delete: if false;
+    }
+
+    // Admin sentinel documents (managed server-side / console only)
+    match /admins/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list, create, update, delete: if false;
+    }
+
+    // Private User Accounts (PII isolated to owner/admin)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isOwner(userId)
+        && isValidUser(incoming())
+        && isServerTime(incoming().createdAt)
+        && isServerTime(incoming().updatedAt);
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidUser(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && isServerTime(incoming().updatedAt)
+        && (
+          isAdmin() ||
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'firstName', 'lastName', 'preferredLocale', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isAdmin();
+
+      match /profiles/{profileId} {
+        allow get: if isValidId(userId) && isValidId(profileId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin()) && resource.data.userId == userId;
+        allow create: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(profileId)
+          && isOwner(userId)
+          && isValidUserProfile(incoming())
+          && exists(/databases/$(database)/documents/users/$(userId))
+          && isServerTime(incoming().createdAt)
+          && isServerTime(incoming().updatedAt);
+        allow update: if isVerifiedUser()
+          && isValidId(userId)
+          && isValidId(profileId)
+          && isValidUserProfile(incoming())
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && isServerTime(incoming().updatedAt)
+          && (
+            isAdmin() ||
+            (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'dateOfBirth', 'picture', 'updatedAt']))
+          );
+        allow delete: if isValidId(userId) && isValidId(profileId) && isVerifiedUser() && (isOwner(userId) || isAdmin());
+      }
+
+      match /subscriptions/{subscriptionId} {
+        allow get: if isValidId(userId) && isValidId(subscriptionId) && (isOwner(userId) || isAdmin());
+        allow list: if isValidId(userId) && (isOwner(userId) || isAdmin()) && resource.data.userId == userId;
+        allow create, update, delete: if false;
+      }
+    }
+
+    // Applications
+    match /apps/{appId} {
+      allow get: if isValidId(appId) && isSignedIn() && (existing().ownerUserId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerUserId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(appId)
+        && isValidApp(incoming())
+        && (!('deletedAt' in incoming()) || incoming().deletedAt == null)
+        && isServerTime(incoming().createdAt)
+        && isServerTime(incoming().updatedAt);
+      allow update: if isVerifiedUser()
+        && isValidId(appId)
+        && isValidApp(incoming())
+        && (!('deletedAt' in existing()) || existing().deletedAt == null)
+        && incoming().ownerUserId == existing().ownerUserId
+        && incoming().createdAt == existing().createdAt
+        && isServerTime(incoming().updatedAt)
+        && (
+          isAdmin() ||
+          (existing().ownerUserId == request.auth.uid && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'description', 'isActive', 'dynamicLinkDomain', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['deletedAt', 'isActive', 'updatedAt'])
+          ))
+        );
+      allow delete: if isValidId(appId) && isVerifiedUser() && (existing().ownerUserId == request.auth.uid || isAdmin());
+
+      match /platforms/{platformId} {
+        allow get: if isValidId(appId) && isValidId(platformId) && isSignedIn() && (existing().ownerUserId == request.auth.uid || isAdmin());
+        allow list: if isValidId(appId) && isSignedIn() && (resource.data.ownerUserId == request.auth.uid || isAdmin());
+        allow create: if isVerifiedUser()
+          && isValidId(appId)
+          && isValidId(platformId)
+          && isValidAppPlatform(incoming(), appId)
+          && ownsActiveApp(appId)
+          && isServerTime(incoming().createdAt)
+          && isServerTime(incoming().updatedAt);
+        allow update: if isVerifiedUser()
+          && isValidId(appId)
+          && isValidId(platformId)
+          && isValidAppPlatform(incoming(), appId)
+          && ownsActiveApp(appId)
+          && incoming().appId == existing().appId
+          && incoming().ownerUserId == existing().ownerUserId
+          && incoming().platform == existing().platform
+          && incoming().createdAt == existing().createdAt
+          && isServerTime(incoming().updatedAt)
+          && (
+            isAdmin() ||
+            (existing().ownerUserId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly([
+              'packageName', 'androidSha256CertFingerprint', 'iosBundleId',
+              'appleAppTeamId', 'androidStoreLink', 'iosStoreLink', 'updatedAt'
+            ]))
+          );
+        allow delete: if isValidId(appId) && isValidId(platformId) && isVerifiedUser() && (existing().ownerUserId == request.auth.uid || isAdmin());
+      }
+    }
+
+    // Dynamic Links
+    match /dynamic_links/{linkId} {
+      allow get: if isValidId(linkId) && isSignedIn() && (existing().ownerUserId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.ownerUserId == request.auth.uid || isAdmin());
+      allow create: if isVerifiedUser()
+        && isValidId(linkId)
+        && isValidDynamicLink(incoming())
+        && ownsActiveApp(incoming().appId)
+        && isServerTime(incoming().createdAt)
+        && isServerTime(incoming().updatedAt);
+      allow update: if isVerifiedUser()
+        && isValidId(linkId)
+        && isValidDynamicLink(incoming())
+        && incoming().appId == existing().appId
+        && incoming().ownerUserId == existing().ownerUserId
+        && incoming().createdAt == existing().createdAt
+        && isServerTime(incoming().updatedAt)
+        && (
+          isAdmin() ||
+          (existing().ownerUserId == request.auth.uid && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'slug', 'targetUrl', 'platformOverrides', 'expiration', 'usageLimit', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(linkId) && isVerifiedUser() && (existing().ownerUserId == request.auth.uid || isAdmin());
+
+      match /events/{eventId} {
+        allow get: if isValidId(linkId) && isValidId(eventId) && isSignedIn() && (
+          get(/databases/$(database)/documents/dynamic_links/$(linkId)).data.ownerUserId == request.auth.uid || isAdmin()
+        );
+        allow list: if isValidId(linkId) && isSignedIn() && (resource.data.ownerUserId == request.auth.uid || isAdmin());
+        allow create, update, delete: if false;
+      }
+    }
+
+    // Subscription Plans (public catalog read, admin-only write)
+    match /plans/{planId} {
+      allow get: if isValidId(planId) && (resource.data.isPublic == true || isAdmin());
+      allow list: if resource.data.isPublic == true || isAdmin();
+      allow create, update: if isValidId(planId) && isAdmin() && isValidPlan(incoming());
+      allow delete: if isValidId(planId) && isAdmin();
     }
   }
 }

@@ -2,6 +2,10 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { useAuth, useUser } from '../contexts';
+import {
+  syncUserAccountToFirestore,
+  syncUserProfileToFirestore,
+} from '../contexts/firestoreError';
 import { createUser, createUserProfile, updateUserProfile } from '../queries';
 import {
   MIN_AGE,
@@ -82,16 +86,18 @@ export function ProfilePage() {
         throw new Error('Dados do usuário ainda não foram carregados');
       }
 
+      const { first_name, last_name } = splitName(name);
+      const preferred_locale = navigator.language || 'pt-BR';
+
       let account = data;
       if (!data.hasAccount) {
-        const { first_name, last_name } = splitName(name);
         const created = await createUserMutation({
           variables: {
             id: user?.uid || '',
             email: user?.email ?? '',
             first_name,
             last_name,
-            preferred_locale: navigator.language || 'pt-BR',
+            preferred_locale,
           },
         });
         const newUser = created.data?.insert_user_one;
@@ -101,6 +107,14 @@ export function ProfilePage() {
         account = { ...data, user: newUser, hasAccount: true };
         setData(account);
       }
+
+      await syncUserAccountToFirestore({
+        id: account.user.id,
+        email: account.user.email || user?.email || '',
+        firstName: first_name,
+        lastName: last_name,
+        preferredLocale: preferred_locale,
+      });
 
       if (!profile) {
         const result = await createProfileMutation({
@@ -127,6 +141,13 @@ export function ProfilePage() {
           });
         }
       }
+
+      await syncUserProfileToFirestore({
+        userId: account.user.id,
+        name,
+        dateOfBirth: form.date_of_birth,
+        picture: form.picture,
+      });
 
       navigate('/dashboard');
       toast.success('Profile saved successfully!');

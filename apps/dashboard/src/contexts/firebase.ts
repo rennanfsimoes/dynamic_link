@@ -1,27 +1,38 @@
 import { initializeApp } from 'firebase/app';
 import {
   Auth,
+  GoogleAuthProvider,
   browserLocalPersistence,
   getAuth,
   setPersistence,
 } from 'firebase/auth';
+import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import firebaseConfig from '../../../../firebase-applet-config.json';
 
-const apiKey = import.meta.env.VITE_FIREBASE_API_KEY;
-const authDomain = import.meta.env.VITE_FIREBASE_AUTH_DOMAIN;
-const projectId = import.meta.env.VITE_FIREBASE_PROJECT_ID;
+export const isFirebaseConfigured = Boolean(
+  firebaseConfig?.apiKey && firebaseConfig?.projectId
+);
 
-export const isFirebaseConfigured = Boolean(apiKey && projectId);
+const app = initializeApp(firebaseConfig);
+export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
+export const auth: Auth = getAuth(app);
+export const googleProvider = new GoogleAuthProvider();
 
-let auth: Auth | null = null;
+setPersistence(auth, browserLocalPersistence).catch((err) => {
+  console.warn('Could not enable browserLocalPersistence:', err);
+});
 
-if (isFirebaseConfigured) {
-  const app = initializeApp({
-    apiKey,
-    authDomain,
-    projectId,
-  });
-  auth = getAuth(app);
-  setPersistence(auth, browserLocalPersistence);
+async function testConnection() {
+  try {
+    await getDocFromServer(doc(db, 'test', 'connection'));
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message.includes('the client is offline')
+    ) {
+      console.error('Please check your Firebase configuration.');
+    }
+  }
 }
 
-export { auth };
+void testConnection();

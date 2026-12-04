@@ -2,6 +2,7 @@ import {
   createUserWithEmailAndPassword,
   onAuthStateChanged,
   signInWithEmailAndPassword,
+  signInWithPopup,
   signOut,
   User,
   UserCredential,
@@ -12,11 +13,12 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
 import { Loading } from '../app/loading';
-import { auth, isFirebaseConfigured } from './firebase';
+import { auth, googleProvider, isFirebaseConfigured } from './firebase';
 
 const MOCK_AUTH_STORAGE_KEY = 'dynamic_link_mock_auth_user';
 const MOCK_USERS_STORAGE_KEY = 'dynamic_link_mock_auth_users';
@@ -74,9 +76,27 @@ function saveStoredMockUsers(users: Record<string, StoredMockUser>) {
   }
 }
 
+function formatFirebaseAuthError(error: unknown): Error {
+  if (
+    error &&
+    typeof error === 'object' &&
+    'code' in error &&
+    (error as { code?: string }).code === 'auth/operation-not-allowed'
+  ) {
+    return new Error(
+      'Login por e-mail/senha não está habilitado no Console do Firebase. Use "Entrar com Google" ou habilite Email/Password em Authentication > Sign-in method.'
+    );
+  }
+  return error instanceof Error
+    ? error
+    : new Error('Falha na autenticação.');
+}
+
 const AuthContext = createContext<{
   user: User | null;
   token: string | null;
+  authReady: boolean;
+  signInWithGoogle: () => Promise<UserCredential | null>;
   login: (email: string, password: string) => Promise<UserCredential | null>;
   register: (email: string, password: string) => Promise<UserCredential | null>;
   logout: () => Promise<void>;
@@ -84,6 +104,8 @@ const AuthContext = createContext<{
 }>({
   user: null,
   token: null,
+  authReady: false,
+  signInWithGoogle: () => Promise.resolve(null),
   login: () => Promise.resolve(null),
   register: () => Promise.resolve(null),
   logout: () => Promise.resolve(),
@@ -101,10 +123,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     | undefined
   >();
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const userRef = useRef<User | null>(null);
+
+  useEffect(() => {
+    userRef.current = authState?.user ?? null;
+  }, [authState?.user]);
 
   const refreshToken = useCallback(async (): Promise<string | null> => {
     if (!isFirebaseConfigured || !auth) {
-      const current = authState?.user;
+      const current = userRef.current;
       return current ? `mock:${current.uid}:${current.email ?? ''}` : null;
     }
     const current = auth.currentUser;
@@ -123,7 +150,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       console.error('Error refreshing token:', error);
       return null;
     }
-  }, [authState?.user]);
+  }, []);
 
   useEffect(() => {
     if (!isFirebaseConfigured || !auth) {
@@ -181,6 +208,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [refreshToken]);
 
+  const signInWithGoogle = useCallback(async () => {
+    if (!isFirebaseConfigured || !auth) {
+      throw new Error('Firebase Auth não configurado.');
+    }
+    return signInWithPopup(auth, googleProvider);
+  }, []);
+
   const login = useCallback(async (email: string, password: string) => {
     if (!isFirebaseConfigured || !auth) {
       const normalized = email.trim().toLowerCase();
@@ -201,7 +235,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setAuthState({ user: mockUser, token });
       return { user: mockUser } as UserCredential;
     }
-    return signInWithEmailAndPassword(auth, email, password);
+    try {
+      return await signInWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+      throw formatFirebaseAuthError(error);
+    }
   }, []);
 
   const register = useCallback(async (email: string, password: string) => {
@@ -223,7 +261,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setAuthState({ user: mockUser, token });
       return { user: mockUser } as UserCredential;
     }
-    return createUserWithEmailAndPassword(auth, email, password);
+    try {
+      return await createUserWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+      throw formatFirebaseAuthError(error);
+    }
   }, []);
 
   const logout = useCallback(async () => {
@@ -236,20 +278,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setAuthState({ user: null, token: null });
   }, []);
 
+  const value = useMemo(
+    () => ({
+      user: authState?.user ?? null,
+      token: authState?.token ?? null,
+      authReady: true,
+      signInWithGoogle,
+      login,
+      register,
+      logout,
+      refreshToken,
+    }),
+    [authState, signInWithGoogle, login, register, logout, refreshToken]
+  );
+
   if (!authState) return <Loading title="Iniciando aplicação" />;
 
   return (
-    <AuthContext.Provider
-      value={{
-        user: authState.user,
-        token: authState.token,
-        login,
-        register,
-        logout,
-        refreshToken,
-      }}
-    >
-      {children}
-    </AuthContext.Provider>
+    <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
   );
 };

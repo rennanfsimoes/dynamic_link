@@ -1,4 +1,4 @@
-import { ReactNode, createContext, useContext, useState } from 'react';
+import { ReactNode, createContext, useContext, useMemo, useState } from 'react';
 import { SystemRole, User, Subscription, UserProfile } from '../models';
 
 export type UserData = {
@@ -34,19 +34,18 @@ export function useUser() {
 export const UserProvider = ({ children }: { children: ReactNode }) => {
   const [data, setData] = useState<UserData | null>(null);
 
-  return (
-    <UserContext.Provider
-      value={{
-        data,
-        setData,
-        user: data?.user || null,
-        role: data?.role || null,
-        profile: data?.profile || null,
-        subscription: data?.subscription || null,
-        hasActivePlan: data?.hasActivePlan || false,
-      }}
-    >
-      {children}
-    </UserContext.Provider>
+  const value = useMemo(
+    () => ({
+      data,
+      setData,
+      user: data?.user || null,
+      role: data?.role || null,
+      profile: data?.profile || null,
+      subscription: data?.subscription || null,
+      hasActivePlan: data?.hasActivePlan || false,
+    }),
+    [data]
   );
+
+  return <UserContext.Provider value={value}>{children}</UserContext.Provider>;
 };

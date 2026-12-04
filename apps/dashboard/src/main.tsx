@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import * as ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { AppRoutes } from './app/routes';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import {
   AuthProvider,
   HasuraProvider,
@@ -16,18 +17,20 @@ const root = ReactDOM.createRoot(
 
 root.render(
   <StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
-        <HasuraProvider>
-          <PlanProvider>
-            <UserProvider>
-              <UserManagementProvider>
-                <AppRoutes />
-              </UserManagementProvider>
-            </UserProvider>
-          </PlanProvider>
-        </HasuraProvider>
-      </AuthProvider>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <AuthProvider>
+          <HasuraProvider>
+            <PlanProvider>
+              <UserProvider>
+                <UserManagementProvider>
+                  <AppRoutes />
+                </UserManagementProvider>
+              </UserProvider>
+            </PlanProvider>
+          </HasuraProvider>
+        </AuthProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   </StrictMode>
 );

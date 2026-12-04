@@ -9,10 +9,6 @@ import { Routes } from "./routes";
 export function createApiApp(): Application {
   const app: Application = express();
   app.set("trust proxy", 1);
-  app.use((req, _res, next) => {
-    console.log(`${new Date().toISOString()}: ${req.method} - ${req.path}`);
-    next();
-  });
 
   new Server(app);
 
