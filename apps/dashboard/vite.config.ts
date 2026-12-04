@@ -36,12 +36,12 @@ export default defineConfig(({ mode }) => {
     modeLocalEnv.HASURA_DOMAIN ||
     modeEnv.HASURA_DOMAIN ||
     process.env.HASURA_DOMAIN ||
-    'http://localhost:8080';
+    '';
   const publicLinkDomain =
     modeLocalEnv.PUBLIC_LINK_DOMAIN ||
     modeEnv.PUBLIC_LINK_DOMAIN ||
     process.env.PUBLIC_LINK_DOMAIN ||
-    'localhost:3000';
+    '';
 
   return {
     root: __dirname,
@@ -51,12 +51,14 @@ export default defineConfig(({ mode }) => {
     },
     cacheDir: '../../node_modules/.vite/apps/dashboard',
     server: {
-      port: 4200,
-      host: 'localhost',
+      port: 3000,
+      host: '0.0.0.0',
+      allowedHosts: true,
+      hmr: false,
     },
     preview: {
-      port: 4300,
-      host: 'localhost',
+      port: 3000,
+      host: '0.0.0.0',
     },
     plugins: [react()],
     // Uncomment this if you are using workers.

@@ -2,7 +2,11 @@ export function publicLinkUrl(slug: string, domain?: string | null) {
   const fromEnv = (process.env.PUBLIC_LINK_DOMAIN || '')
     .replace(/^https?:\/\//, '')
     .replace(/\/$/, '');
-  const host = (domain || fromEnv || 'localhost:3000')
+  const fallbackHost =
+    typeof window !== 'undefined' && window.location?.host
+      ? window.location.host
+      : 'localhost:3000';
+  const host = (domain || fromEnv || fallbackHost)
     .replace(/^https?:\/\//, '')
     .replace(/\/$/, '')
     .split('/')[0];

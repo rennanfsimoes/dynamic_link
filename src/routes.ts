@@ -1,10 +1,23 @@
-import { Application, Request, Response } from "express";
+import { Application, NextFunction, Request, Response } from "express";
 import {
   appleAppSiteAssociationDocument,
   assetLinksDocument,
 } from "./associationFiles";
 import { PublicDynamicLink } from "./models";
 import { DynamicLinksRepo, HTMLRepo } from "./repos";
+
+const RESERVED_SPA_SLUGS = new Set([
+  "login",
+  "dashboard",
+  "assets",
+  "src",
+  "favicon.ico",
+  "@vite",
+  "@react-refresh",
+  "@fs",
+  "@id",
+  "node_modules",
+]);
 
 export class Routes {
   private _dynamicLinksRepo: DynamicLinksRepo;
@@ -23,7 +36,7 @@ export class Routes {
     app.get("/links/open/:slug", (req, res) => this.openLink(req, res));
     app.get("/links/recover", (req, res) => this.recoverLinkInfo(req, res));
     // Public URL shown in the dashboard: https://<PUBLIC_LINK_DOMAIN>/<slug>
-    app.get("/:slug", (req, res) => this.openLink(req, res));
+    app.get("/:slug", (req, res, next) => this.openLink(req, res, next));
   }
 
   async assetLinks(req: Request, res: Response) {
@@ -52,9 +65,13 @@ export class Routes {
     }
   }
 
-  async openLink(req: Request, res: Response) {
+  async openLink(req: Request, res: Response, next?: NextFunction) {
     try {
-      await this.renderOpenLink(req, res);
+      if (next && RESERVED_SPA_SLUGS.has(req.params.slug)) {
+        next();
+        return;
+      }
+      await this.renderOpenLink(req, res, next);
     } catch (error) {
       console.error("Error openLink", error);
       if (!res.headersSent) {
@@ -63,27 +80,35 @@ export class Routes {
     }
   }
 
-  private async renderOpenLink(req: Request, res: Response) {
+  private async renderOpenLink(
+    req: Request,
+    res: Response,
+    next?: NextFunction
+  ) {
     const { slug } = req.params;
-    const clientIp = this.clientIp(req);
-    const clientUserAgent = req.headers["user-agent"];
+    const clientIp = this.clientIp(req) || "127.0.0.1";
+    const clientUserAgent = req.headers["user-agent"] || "unknown";
 
-    if (!clientIp) {
-      res.status(400).send("Cant open link without client ip");
-      return;
-    }
-    if (!clientUserAgent || Array.isArray(clientUserAgent)) {
+    if (Array.isArray(clientUserAgent)) {
       res.status(400).send("Cant open link without user agent");
       return;
     }
 
     const foundLink = await this._dynamicLinksRepo.getBySlug(slug);
     if (!foundLink || "errors" in foundLink) {
+      if (next) {
+        next();
+        return;
+      }
       res.status(404).send("Link not found");
       return;
     }
     const link = foundLink.data.dynamic_link[0];
     if (!link || !this.hostCanServe(req, link)) {
+      if (next && !link) {
+        next();
+        return;
+      }
       console.error("Link not found", {
         slug,
         hosts: this.candidateHosts(req),

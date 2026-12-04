@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "license": "MIT",
   "scripts": {
-    "build": "tsc -p tsconfig.server.json && mkdir -p dist/portal/src/repos && cp src/repos/*.html dist/portal/src/repos/",
+    "build": "vite build --config apps/dashboard/vite.config.ts && tsc -p tsconfig.server.json && mkdir -p dist/portal/src/repos && cp src/repos/*.html dist/portal/src/repos/",
     "start": "node dist/portal/server.js",
     "dev": "tsx server.ts",
     "deploy:functions": "firebase deploy --only functions --project dynamic-link-fe --non-interactive",
@@ -24,7 +24,6 @@
     "firebase-admin": "^13.5.0",
     "firebase-functions": "^6.0.0",
     "graphql": "^16.11.0",
-    "hasura-cli": "^2.36.1",
     "lucide-react": "^0.541.0",
     "react": "19.0.0",
     "react-dom": "19.0.0",
