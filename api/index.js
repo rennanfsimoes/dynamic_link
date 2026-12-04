@@ -1,7 +1,6 @@
-import { existsSync } from "node:fs";
-import path from "node:path";
-import type { Request, Response } from "express";
-import { createApiApp } from "../src/createApiApp";
+const { existsSync } = require("node:fs");
+const path = require("node:path");
+const { createApiApp } = require("../dist/portal/src/createApiApp");
 
 const app = createApiApp();
 
@@ -10,7 +9,7 @@ const indexCandidates = [
   path.resolve(__dirname, "../dist/apps/dashboard/index.html"),
 ];
 
-app.get("*", (_req: Request, res: Response) => {
+app.get("*", (_req, res) => {
   const indexPath = indexCandidates.find((candidate) => existsSync(candidate));
   if (indexPath) {
     res.sendFile(indexPath);
@@ -19,4 +18,4 @@ app.get("*", (_req: Request, res: Response) => {
   res.status(404).send("Not found");
 });
 
-export default app;
+module.exports = app;
