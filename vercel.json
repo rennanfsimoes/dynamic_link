@@ -4,7 +4,7 @@
   "outputDirectory": "dist/apps/dashboard",
   "functions": {
     "api/index.js": {
-      "includeFiles": "{dist/portal/src/repos/*.html,src/repos/*.html,dist/apps/dashboard/index.html}"
+      "includeFiles": "{dist/portal/src/repos/*.html,dist/apps/dashboard/index.html}"
     }
   },
   "rewrites": [

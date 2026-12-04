@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "fs";
-import { join, resolve } from "path";
+import { readFileSync } from "fs";
+import { join } from "path";
 
 function escapeAttr(value: string) {
   return value
@@ -8,18 +8,10 @@ function escapeAttr(value: string) {
     .replace(/</g, "&lt;");
 }
 
-function readTemplate(file: string): string {
-  const candidates = [
-    join(__dirname, file),
-    resolve(process.cwd(), "src/repos", file),
-    resolve(process.cwd(), "dist/portal/src/repos", file),
-  ];
-  const resolved = candidates.find((candidate) => existsSync(candidate));
-  if (!resolved) {
-    throw new Error(`Template not found: ${file}`);
-  }
-  return readFileSync(resolved, "utf8");
-}
+const TEMPLATES = {
+  android: join(__dirname, "baseAndroidTemplate.html"),
+  ios: join(__dirname, "baseIosTemplate.html"),
+} as const;
 
 export class HTMLRepo {
   getHTML(
@@ -28,11 +20,7 @@ export class HTMLRepo {
     storeLink: string,
     clickToken = ""
   ) {
-    const file =
-      platform === "android"
-        ? "baseAndroidTemplate.html"
-        : "baseIosTemplate.html";
-    const content = readTemplate(file);
+    const content = readFileSync(TEMPLATES[platform], "utf8");
     return content
       .replaceAll("%%%{deep_link}%%%", escapeAttr(deepLink))
       .replaceAll("%%%{store_link}%%%", escapeAttr(storeLink))
