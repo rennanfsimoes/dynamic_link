@@ -1,0 +1,20 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist/apps/dashboard",
+  "functions": {
+    "api/index.ts": {
+      "includeFiles": "{src/repos/*.html,dist/apps/dashboard/index.html}"
+    }
+  },
+  "rewrites": [
+    { "source": "/v1/graphql", "destination": "/api/index" },
+    { "source": "/.well-known/:path*", "destination": "/api/index" },
+    { "source": "/links/:path*", "destination": "/api/index" },
+    { "source": "/login", "destination": "/index.html" },
+    { "source": "/dashboard", "destination": "/index.html" },
+    { "source": "/dashboard/:path*", "destination": "/index.html" },
+    { "source": "/:slug", "destination": "/api/index" },
+    { "source": "/:path*", "destination": "/index.html" }
+  ]
+}

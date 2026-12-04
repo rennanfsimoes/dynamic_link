@@ -99,8 +99,13 @@ export class DynamicLinksRepo {
         `,
         variables: { pattern: `%${escapeIlike(normalized)}%` },
       })
-      .then((result) => {
-        if (!result || "errors" in result) return result;
+      .then((result): { data: { platforms: AssociationPlatformRow[] } } | { errors: any } => {
+        if (!result) {
+          return { errors: [{ message: "No response" }] };
+        }
+        if ("errors" in result) {
+          return { errors: result.errors };
+        }
 
         const seen = new Set<string>();
         const platforms: AssociationPlatformRow[] = [];

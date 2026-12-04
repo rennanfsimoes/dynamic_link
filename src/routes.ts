@@ -67,7 +67,11 @@ export class Routes {
 
   async openLink(req: Request, res: Response, next?: NextFunction) {
     try {
-      if (next && RESERVED_SPA_SLUGS.has(req.params.slug)) {
+      if (
+        next &&
+        (RESERVED_SPA_SLUGS.has(req.params.slug) ||
+          req.params.slug.includes("."))
+      ) {
         next();
         return;
       }
