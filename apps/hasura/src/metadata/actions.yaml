@@ -1,0 +1,82 @@
+actions:
+  - name: afterSignupDashboard
+    definition:
+      kind: synchronous
+      handler: '{{FUNCTIONS_URL}}/afterSignupDashboard'
+      forward_client_headers: true
+    permissions:
+      - role: system-admin
+      - role: user
+  - name: generateSessionUrl
+    definition:
+      kind: synchronous
+      handler: '{{FUNCTIONS_URL}}/generateSessionUrl'
+      forward_client_headers: true
+    permissions:
+      - role: system-admin
+      - role: user
+  - name: createBillingPortalSession
+    definition:
+      kind: synchronous
+      handler: '{{FUNCTIONS_URL}}/createBillingPortalSession'
+      forward_client_headers: true
+    permissions:
+      - role: system-admin
+      - role: user
+  - name: getRoles
+    definition:
+      kind: ''
+      handler: '{{FUNCTIONS_URL}}/getRoles'
+      forward_client_headers: true
+    permissions:
+      - role: system-admin
+      - role: user
+  - name: createDynamicLink
+    definition:
+      kind: synchronous
+      handler: '{{FUNCTIONS_URL}}/createDynamicLink'
+      forward_client_headers: true
+    permissions:
+      - role: system-admin
+      - role: user
+  - name: configurePortalDomain
+    definition:
+      kind: synchronous
+      handler: '{{FUNCTIONS_URL}}/configurePortalDomain'
+      forward_client_headers: true
+    permissions:
+      - role: system-admin
+      - role: user
+  - name: checkPortalDomain
+    definition:
+      kind: synchronous
+      handler: '{{FUNCTIONS_URL}}/checkPortalDomain'
+      forward_client_headers: true
+    permissions:
+      - role: system-admin
+      - role: user
+  - name: assertPortalDomainAvailable
+    definition:
+      kind: synchronous
+      handler: '{{FUNCTIONS_URL}}/assertPortalDomainAvailable'
+      forward_client_headers: true
+    permissions:
+      - role: system-admin
+      - role: user
+custom_types:
+  enums: []
+  input_objects:
+    - name: GetRolesInput
+    - name: PlanInput
+    - name: BillingPortalInput
+    - name: CreateDynamicLinkInput
+    - name: DynamicLinkInsertInput
+    - name: PortalDomainInput
+    - name: AssertPortalDomainInput
+  objects:
+    - name: RolesOutput
+    - name: ResultOperationOutput
+    - name: DynamicLinkOutput
+    - name: PortalDomainSetup
+    - name: PortalDomainRecord
+  scalars: []

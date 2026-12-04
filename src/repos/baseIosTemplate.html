@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Link iOS</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 24px;
+        font: 16px/1.4 -apple-system, BlinkMacSystemFont, sans-serif;
+        color: #111;
+      }
+      .store-button {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 12px 18px;
+        border: 0;
+        border-radius: 10px;
+        background: #007aff;
+        color: #fff;
+        font: 600 16px/1.2 -apple-system, BlinkMacSystemFont, sans-serif;
+        text-decoration: none;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <p>
+      Copiamos o código deste clique. Depois de instalar o app, ele recupera o
+      link com esse código.
+    </p>
+    <p>Código: <strong id="click-token">%%%{click_token}%%%</strong></p>
+    <p>
+      <button type="button" id="copy-token">Copiar código</button>
+    </p>
+    <p>
+      <a id="store-link" class="store-button" href="%%%{store_link}%%%">Abrir na App Store</a>
+    </p>
+    <script>
+      var token = document.getElementById("click-token").textContent || "";
+      function copyToken() {
+        if (navigator.clipboard && token) {
+          navigator.clipboard.writeText(token).catch(function () {});
+        }
+      }
+      document.getElementById("copy-token").addEventListener("click", copyToken);
+      copyToken();
+    </script>
+  </body>
+</html>

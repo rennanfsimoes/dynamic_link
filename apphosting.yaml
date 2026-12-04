@@ -1,0 +1,25 @@
+# Portal público do link (SSR via Express). O dashboard continua no Firebase Hosting estático.
+# Crie o backend com id "portal" na região us-central1. A URL padrão fica
+# https://portal--dynamic-link-fe.us-central1.hosted.app
+scripts:
+  buildCommand: npm run build
+  runCommand: node dist/portal/server.js
+runConfig:
+  minInstances: 0
+  maxInstances: 2
+  concurrency: 80
+  cpu: 1
+  memoryMiB: 512
+env:
+  - variable: HASURA_GRAPHQL_ENDPOINT
+    value: https://dynamic-link.hasura.app
+    availability:
+      - RUNTIME
+  - variable: PUBLIC_LINK_DOMAIN
+    value: portal--dynamic-link-fe.us-central1.hosted.app
+    availability:
+      - RUNTIME
+  - variable: HASURA_GRAPHQL_ADMIN_SECRET
+    secret: HASURA_GRAPHQL_ADMIN_SECRET
+    availability:
+      - RUNTIME

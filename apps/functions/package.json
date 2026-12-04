@@ -1,0 +1,11 @@
+{
+  "name": "functions",
+  "version": "0.0.0",
+  "main": "main.js",
+  "engines": {
+    "node": "22"
+  },
+  "dependencies": {
+    "@google-cloud/pubsub": "^5.2.0"
+  }
+}

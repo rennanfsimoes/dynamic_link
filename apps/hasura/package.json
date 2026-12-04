@@ -1,0 +1,130 @@
+{
+  "name": "@dynamic-link/hasura",
+  "version": "0.0.1",
+  "private": true,
+  "nx": {
+    "targets": {
+      "init": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "apps/hasura/src",
+          "commands": [
+            "hasura metadata export",
+            "hasura migrate create \"init\" --from-server"
+          ]
+        }
+      },
+      "apply": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "apps/hasura/src",
+          "parallel": false,
+          "commands": [
+            "nx apply:migration hasura",
+            "nx apply:metadata hasura"
+          ]
+        }
+      },
+      "apply:metadata": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "apps/hasura/src",
+          "commands": [
+            "hasura metadata apply"
+          ]
+        }
+      },
+      "diff:metadata": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "apps/hasura/src",
+          "commands": [
+            "hasura metadata diff"
+          ]
+        }
+      },
+      "export:metadata": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "apps/hasura/src",
+          "commands": [
+            "hasura metadata export"
+          ]
+        }
+      },
+      "reload:metadata": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "apps/hasura/src",
+          "commands": [
+            "hasura metadata reload"
+          ]
+        }
+      },
+      "apply:migration": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "apps/hasura/src",
+          "commands": [
+            "hasura migrate apply"
+          ]
+        }
+      },
+      "revert:migration": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "apps/hasura/src",
+          "commands": [
+            "hasura migrate apply --type down"
+          ]
+        }
+      },
+      "create:migration": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "apps/hasura/src",
+          "commands": [
+            "hasura migrate create"
+          ]
+        }
+      },
+      "delete:migration": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "apps/hasura/src",
+          "commands": [
+            "hasura migrate delete"
+          ]
+        }
+      },
+      "init:migration": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "apps/hasura/src",
+          "commands": [
+            "hasura migrate create \"init\" --from-server"
+          ]
+        }
+      },
+      "squash:migration": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "apps/hasura/src",
+          "commands": [
+            "hasura migrate squash"
+          ]
+        }
+      },
+      "status:migration": {
+        "executor": "nx:run-commands",
+        "options": {
+          "cwd": "apps/hasura/src",
+          "commands": [
+            "hasura migrate status"
+          ]
+        }
+      }
+    }
+  },
+  "dependencies": {}
+}

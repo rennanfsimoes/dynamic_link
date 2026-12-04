@@ -1,0 +1,95 @@
+type Mutation {
+  afterSignupDashboard: ResultOperationOutput
+}
+
+type Mutation {
+  generateSessionUrl(arg: PlanInput!): String!
+  createBillingPortalSession(arg: BillingPortalInput!): String!
+  createDynamicLink(arg: CreateDynamicLinkInput!): DynamicLinkOutput!
+  configurePortalDomain(arg: PortalDomainInput!): PortalDomainSetup!
+  checkPortalDomain(arg: PortalDomainInput!): PortalDomainSetup!
+  assertPortalDomainAvailable(arg: AssertPortalDomainInput!): ResultOperationOutput!
+}
+
+type Query {
+  getRoles(arg: GetRolesInput): RolesOutput
+}
+
+input GetRolesInput {
+  userId: String
+}
+
+input PlanInput {
+  planId: Int!
+}
+
+input BillingPortalInput {
+  flow: String!
+}
+
+input CreateDynamicLinkInput {
+  object: DynamicLinkInsertInput!
+}
+
+input DynamicLinkInsertInput {
+  name: String!
+  slug: String!
+  target_url: String!
+  app_id: Int!
+  platform_overrides: jsonb
+  expiration: timestamptz
+  usage_limit: Int
+}
+
+type DynamicLinkOutput {
+  id: Int!
+  created_at: timestamptz!
+  updated_at: timestamptz!
+  app_id: Int!
+  name: String!
+  slug: String!
+  target_url: String!
+  platform_overrides: jsonb
+  expiration: timestamptz
+  usage_limit: Int
+}
+
+type RolesOutput {
+  all_roles: [String!]!
+  role: String!
+}
+
+type ResultOperationOutput {
+  success: Boolean!
+}
+
+input PortalDomainInput {
+  appId: Int!
+  previousDomain: String
+}
+
+input AssertPortalDomainInput {
+  domain: String!
+  appId: Int
+}
+
+type PortalDomainRecord {
+  host: String!
+  type: String!
+  value: String!
+  action: String!
+}
+
+type PortalDomainSetup {
+  domain: String!
+  configured: Boolean!
+  registered: Boolean!
+  portal_reachable: Boolean!
+  host_state: String!
+  ownership_state: String!
+  cert_state: String!
+  message: String!
+  records: [PortalDomainRecord!]!
+  steps: [String!]!
+  issues: [String!]!
+}

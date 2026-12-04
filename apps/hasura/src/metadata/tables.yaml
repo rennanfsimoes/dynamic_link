@@ -1,0 +1,875 @@
+- table:
+    name: api_key
+    schema: public
+  object_relationships:
+    - name: app
+      using:
+        foreign_key_constraint_on: app_id
+  insert_permissions:
+    - role: user
+      permission:
+        check:
+          app:
+            owner_user_id:
+              _eq: X-Hasura-User-Id
+        columns:
+          - app_id
+          - description
+          - expires_at
+          - key
+          - revoked
+          - scopes
+      comment: ""
+  select_permissions:
+    - role: system-admin
+      permission:
+        columns:
+          - is_active
+          - revoked
+          - app_id
+          - id
+          - scopes
+          - description
+          - key
+          - created_at
+          - deleted_at
+          - expires_at
+          - updated_at
+        filter: {}
+      comment: ""
+    - role: user
+      permission:
+        columns:
+          - revoked
+          - app_id
+          - id
+          - scopes
+          - description
+          - key
+          - created_at
+          - expires_at
+        filter:
+          app:
+            owner_user_id:
+              _eq: X-Hasura-User-Id
+      comment: ""
+  delete_permissions:
+    - role: user
+      permission:
+        filter:
+          app:
+            owner_user_id:
+              _eq: X-Hasura-User-Id
+      comment: ""
+- table:
+    name: app
+    schema: public
+  object_relationships:
+    - name: user
+      using:
+        foreign_key_constraint_on: owner_user_id
+  array_relationships:
+    - name: api_keys
+      using:
+        foreign_key_constraint_on:
+          column: app_id
+          table:
+            name: api_key
+            schema: public
+    - name: app_platforms
+      using:
+        foreign_key_constraint_on:
+          column: app_id
+          table:
+            name: app_platform
+            schema: public
+    - name: dynamic_links
+      using:
+        foreign_key_constraint_on:
+          column: app_id
+          table:
+            name: dynamic_link
+            schema: public
+  insert_permissions:
+    - role: user
+      permission:
+        check:
+          owner_user_id:
+            _eq: X-Hasura-User-Id
+        columns:
+          - description
+          - dynamic_link_domain
+          - is_active
+          - name
+          - owner_user_id
+          - slug
+      comment: ""
+  select_permissions:
+    - role: system-admin
+      permission:
+        columns:
+          - is_active
+          - id
+          - description
+          - dynamic_link_domain
+          - name
+          - owner_user_id
+          - slug
+          - created_at
+          - deleted_at
+          - updated_at
+        filter: {}
+      comment: ""
+    - role: user
+      permission:
+        columns:
+          - is_active
+          - id
+          - description
+          - dynamic_link_domain
+          - name
+          - owner_user_id
+          - slug
+          - created_at
+          - deleted_at
+          - updated_at
+        filter:
+          owner_user_id:
+            _eq: X-Hasura-User-Id
+      comment: ""
+  update_permissions:
+    - role: user
+      permission:
+        columns:
+          - description
+          - dynamic_link_domain
+          - is_active
+          - name
+          - owner_user_id
+          - slug
+        filter:
+          owner_user_id:
+            _eq: X-Hasura-User-Id
+        check:
+          owner_user_id:
+            _eq: X-Hasura-User-Id
+      comment: ""
+- table:
+    name: app_platform
+    schema: public
+  object_relationships:
+    - name: app
+      using:
+        foreign_key_constraint_on: app_id
+  insert_permissions:
+    - role: user
+      permission:
+        check:
+          app:
+            owner_user_id:
+              _eq: X-Hasura-User-Id
+        columns:
+          - android_sha256_cert_fingerprint
+          - android_store_link
+          - app_id
+          - apple_app_team_id
+          - ios_bundle_id
+          - ios_store_link
+          - package_name
+          - platform
+      comment: ""
+  select_permissions:
+    - role: system-admin
+      permission:
+        columns:
+          - app_id
+          - id
+          - android_sha256_cert_fingerprint
+          - android_store_link
+          - apple_app_team_id
+          - ios_bundle_id
+          - ios_store_link
+          - package_name
+          - platform
+          - created_at
+          - updated_at
+        filter: {}
+      comment: ""
+    - role: user
+      permission:
+        columns:
+          - app_id
+          - id
+          - android_sha256_cert_fingerprint
+          - android_store_link
+          - apple_app_team_id
+          - ios_bundle_id
+          - ios_store_link
+          - package_name
+          - platform
+          - created_at
+          - updated_at
+        filter:
+          app:
+            owner_user_id:
+              _eq: X-Hasura-User-Id
+      comment: ""
+  update_permissions:
+    - role: user
+      permission:
+        columns:
+          - android_sha256_cert_fingerprint
+          - android_store_link
+          - apple_app_team_id
+          - ios_bundle_id
+          - ios_store_link
+          - package_name
+          - platform
+        filter:
+          app:
+            owner_user_id:
+              _eq: X-Hasura-User-Id
+        check:
+          app:
+            owner_user_id:
+              _eq: X-Hasura-User-Id
+      comment: ""
+  delete_permissions:
+    - role: user
+      permission:
+        filter:
+          app:
+            owner_user_id:
+              _eq: X-Hasura-User-Id
+      comment: ""
+- table:
+    name: dynamic_link
+    schema: public
+  object_relationships:
+    - name: app
+      using:
+        foreign_key_constraint_on: app_id
+  array_relationships:
+    - name: link_events
+      using:
+        foreign_key_constraint_on:
+          column: dynamic_link_id
+          table:
+            name: link_event
+            schema: public
+  insert_permissions:
+    - role: user
+      permission:
+        check:
+          app:
+            owner_user_id:
+              _eq: X-Hasura-User-Id
+        columns:
+          - app_id
+          - expiration
+          - name
+          - platform_overrides
+          - slug
+          - target_url
+          - usage_limit
+      comment: ""
+  select_permissions:
+    - role: system-admin
+      permission:
+        columns:
+          - app_id
+          - id
+          - usage_limit
+          - platform_overrides
+          - name
+          - slug
+          - target_url
+          - created_at
+          - expiration
+          - updated_at
+        filter: {}
+      comment: ""
+    - role: user
+      permission:
+        columns:
+          - app_id
+          - id
+          - usage_limit
+          - platform_overrides
+          - name
+          - slug
+          - target_url
+          - created_at
+          - expiration
+          - updated_at
+        filter:
+          app:
+            owner_user_id:
+              _eq: X-Hasura-User-Id
+      comment: ""
+  delete_permissions:
+    - role: user
+      permission:
+        filter:
+          app:
+            owner_user_id:
+              _eq: X-Hasura-User-Id
+      comment: ""
+- table:
+    name: link_event
+    schema: public
+  object_relationships:
+    - name: dynamic_link
+      using:
+        foreign_key_constraint_on: dynamic_link_id
+  select_permissions:
+    - role: system-admin
+      permission:
+        columns:
+          - ip
+          - dynamic_link_id
+          - id
+          - geo
+          - event_type
+          - platform
+          - referer
+          - user_agent
+          - created_at
+        filter: {}
+      comment: ""
+    - role: user
+      permission:
+        columns:
+          - ip
+          - dynamic_link_id
+          - id
+          - geo
+          - event_type
+          - platform
+          - referer
+          - user_agent
+          - created_at
+        filter:
+          dynamic_link:
+            app:
+              owner_user_id:
+                _eq: X-Hasura-User-Id
+      comment: ""
+- table:
+    name: payment
+    schema: public
+  object_relationships:
+    - name: user
+      using:
+        foreign_key_constraint_on: user_id
+  select_permissions:
+    - role: system-admin
+      permission:
+        columns:
+          - amount_cents
+          - id
+          - raw
+          - currency
+          - status
+          - stripe_charge_id
+          - stripe_invoice_id
+          - user_id
+          - created_at
+        filter: {}
+      comment: ""
+    - role: user
+      permission:
+        columns:
+          - amount_cents
+          - id
+          - raw
+          - currency
+          - status
+          - stripe_charge_id
+          - stripe_invoice_id
+          - user_id
+          - created_at
+        filter:
+          user_id:
+            _eq: X-Hasura-User-Id
+      comment: ""
+- table:
+    name: payment_error
+    schema: public
+  object_relationships:
+    - name: user
+      using:
+        foreign_key_constraint_on: user_id
+  select_permissions:
+    - role: system-admin
+      permission:
+        columns:
+          - id
+          - metadata
+          - error_code
+          - error_message
+          - stripe_session_id
+          - user_id
+          - created_at
+          - updated_at
+        filter: {}
+      comment: ""
+    - role: user
+      permission:
+        columns:
+          - id
+          - user_id
+          - stripe_session_id
+          - error_message
+          - error_code
+          - metadata
+          - created_at
+          - updated_at
+        filter:
+          user_id:
+            _eq: X-Hasura-User-Id
+      comment: ""
+- table:
+    name: plan
+    schema: public
+  array_relationships:
+    - name: subscriptions
+      using:
+        foreign_key_constraint_on:
+          column: plan_id
+          table:
+            name: subscription
+            schema: public
+  insert_permissions:
+    - role: system-admin
+      permission:
+        check: {}
+        columns:
+          - is_public
+          - id
+          - max_apps
+          - max_dynamic_links_per_month
+          - monthly_cost_cents
+          - features
+          - currency
+          - interval
+          - name
+          - slug
+          - stripe_price_id
+          - created_at
+          - deleted_at
+          - updated_at
+      comment: ""
+  select_permissions:
+    - role: anonymous
+      permission:
+        columns:
+          - is_public
+          - id
+          - max_apps
+          - max_dynamic_links_per_month
+          - monthly_cost_cents
+          - features
+          - currency
+          - interval
+          - name
+          - slug
+          - stripe_price_id
+          - created_at
+          - deleted_at
+          - updated_at
+        filter:
+          _and:
+            - is_public:
+                _eq: true
+            - deleted_at:
+                _is_null: true
+      comment: ""
+    - role: system-admin
+      permission:
+        columns:
+          - is_public
+          - id
+          - max_apps
+          - max_dynamic_links_per_month
+          - monthly_cost_cents
+          - features
+          - currency
+          - interval
+          - name
+          - slug
+          - stripe_price_id
+          - created_at
+          - deleted_at
+          - updated_at
+        filter: {}
+      comment: ""
+    - role: user
+      permission:
+        columns:
+          - is_public
+          - id
+          - max_apps
+          - max_dynamic_links_per_month
+          - monthly_cost_cents
+          - features
+          - currency
+          - interval
+          - name
+          - slug
+          - stripe_price_id
+          - created_at
+          - deleted_at
+          - updated_at
+        filter:
+          _and:
+            - is_public:
+                _eq: true
+            - deleted_at:
+                _is_null: true
+      comment: ""
+  update_permissions:
+    - role: system-admin
+      permission:
+        columns:
+          - is_public
+          - id
+          - max_apps
+          - max_dynamic_links_per_month
+          - monthly_cost_cents
+          - features
+          - currency
+          - interval
+          - name
+          - slug
+          - stripe_price_id
+          - created_at
+          - deleted_at
+          - updated_at
+        filter: {}
+        check: {}
+      comment: ""
+  delete_permissions:
+    - role: system-admin
+      permission:
+        filter: {}
+      comment: ""
+- table:
+    name: stripe_customer
+    schema: public
+  object_relationships:
+    - name: user
+      using:
+        foreign_key_constraint_on: user_id
+  select_permissions:
+    - role: system-admin
+      permission:
+        columns:
+          - id
+          - metadata
+          - email
+          - stripe_customer_id
+          - user_id
+          - created_at
+          - deleted_at
+          - updated_at
+        filter: {}
+      comment: ""
+    - role: user
+      permission:
+        columns:
+          - id
+          - metadata
+          - email
+          - stripe_customer_id
+          - user_id
+          - created_at
+          - deleted_at
+          - updated_at
+        filter:
+          user_id:
+            _eq: X-Hasura-User-Id
+      comment: ""
+- table:
+    name: subscription
+    schema: public
+  object_relationships:
+    - name: plan
+      using:
+        foreign_key_constraint_on: plan_id
+    - name: user
+      using:
+        foreign_key_constraint_on: user_id
+  select_permissions:
+    - role: system-admin
+      permission:
+        columns:
+          - cancel_at_period_end
+          - id
+          - plan_id
+          - quantity
+          - raw
+          - status
+          - stripe_subscription_id
+          - user_id
+          - canceled_at
+          - created_at
+          - current_period_end
+          - current_period_start
+          - deleted_at
+          - updated_at
+        filter: {}
+      comment: ""
+    - role: user
+      permission:
+        columns:
+          - cancel_at_period_end
+          - id
+          - plan_id
+          - quantity
+          - raw
+          - status
+          - stripe_subscription_id
+          - user_id
+          - canceled_at
+          - created_at
+          - current_period_end
+          - current_period_start
+          - deleted_at
+          - updated_at
+        filter:
+          user_id:
+            _eq: X-Hasura-User-Id
+      comment: ""
+- table:
+    name: user
+    schema: public
+  array_relationships:
+    - name: apps
+      using:
+        foreign_key_constraint_on:
+          column: owner_user_id
+          table:
+            name: app
+            schema: public
+    - name: payment_errors
+      using:
+        foreign_key_constraint_on:
+          column: user_id
+          table:
+            name: payment_error
+            schema: public
+    - name: payments
+      using:
+        foreign_key_constraint_on:
+          column: user_id
+          table:
+            name: payment
+            schema: public
+    - name: stripe_customers
+      using:
+        foreign_key_constraint_on:
+          column: user_id
+          table:
+            name: stripe_customer
+            schema: public
+    - name: subscriptions
+      using:
+        foreign_key_constraint_on:
+          column: user_id
+          table:
+            name: subscription
+            schema: public
+    - name: user_profiles
+      using:
+        foreign_key_constraint_on:
+          column: user_id
+          table:
+            name: user_profile
+            schema: public
+  insert_permissions:
+    - role: user
+      permission:
+        check:
+          id:
+            _eq: X-Hasura-User-Id
+        columns:
+          - email
+          - first_name
+          - id
+          - last_name
+          - preferred_locale
+      comment: ""
+  select_permissions:
+    - role: system-admin
+      permission:
+        columns:
+          - is_active
+          - email
+          - first_name
+          - id
+          - last_name
+          - preferred_locale
+          - role
+          - created_at
+          - deleted_at
+          - updated_at
+        filter: {}
+      comment: ""
+    - role: user
+      permission:
+        columns:
+          - is_active
+          - email
+          - first_name
+          - id
+          - last_name
+          - preferred_locale
+          - role
+          - created_at
+          - deleted_at
+          - updated_at
+        filter:
+          id:
+            _eq: X-Hasura-User-Id
+        allow_aggregations: true
+      comment: ""
+  update_permissions:
+    - role: user
+      permission:
+        columns:
+          - email
+          - first_name
+          - last_name
+          - preferred_locale
+        filter:
+          id:
+            _eq: X-Hasura-User-Id
+        check:
+          id:
+            _eq: X-Hasura-User-Id
+      comment: ""
+- table:
+    name: user_profile
+    schema: public
+  object_relationships:
+    - name: user
+      using:
+        foreign_key_constraint_on: user_id
+  insert_permissions:
+    - role: system-admin
+      permission:
+        check:
+          user_id:
+            _eq: X-Hasura-User-Id
+        columns:
+          - date_of_birth
+          - name
+          - picture
+          - user_id
+      comment: ""
+    - role: user
+      permission:
+        check:
+          user_id:
+            _eq: X-Hasura-User-Id
+        columns:
+          - date_of_birth
+          - name
+          - picture
+          - user_id
+      comment: ""
+  select_permissions:
+    - role: system-admin
+      permission:
+        columns:
+          - id
+          - user_id
+          - name
+          - picture
+          - created_at
+          - date_of_birth
+          - updated_at
+        filter: {}
+      comment: ""
+    - role: user
+      permission:
+        columns:
+          - id
+          - user_id
+          - name
+          - picture
+          - created_at
+          - date_of_birth
+          - updated_at
+        filter:
+          user_id:
+            _eq: X-Hasura-User-Id
+      comment: ""
+  update_permissions:
+    - role: system-admin
+      permission:
+        columns:
+          - date_of_birth
+          - name
+          - picture
+        filter:
+          user_id:
+            _eq: X-Hasura-User-Id
+        check:
+          user_id:
+            _eq: X-Hasura-User-Id
+      comment: ""
+    - role: user
+      permission:
+        columns:
+          - date_of_birth
+          - name
+          - picture
+        filter:
+          user_id:
+            _eq: X-Hasura-User-Id
+        check:
+          user_id:
+            _eq: X-Hasura-User-Id
+      comment: ""
+- table:
+    name: user_plan_stripe_session
+    schema: public
+  object_relationships:
+    - name: plan
+      using:
+        foreign_key_constraint_on: plan_id
+    - name: user
+      using:
+        foreign_key_constraint_on: user_id
+  select_permissions:
+    - role: system-admin
+      permission:
+        columns:
+          - id
+          - plan_id
+          - stripe_session_id
+          - user_id
+          - created_at
+          - updated_at
+        filter: {}
+        allow_aggregations: true
+      comment: ""
+- table:
+    name: webhook_event
+    schema: public
+  select_permissions:
+    - role: system-admin
+      permission:
+        columns:
+          - processed
+          - id
+          - payload
+          - event_type
+          - source
+          - created_at
+          - processed_at
+          - updated_at
+        filter: {}
+      comment: ""

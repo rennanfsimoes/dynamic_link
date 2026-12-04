@@ -1,0 +1,28 @@
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+
+# FVM
+.fvm/flutter_sdk
+.fvm/versions
+
+# IntelliJ / Android Studio
+*.iml
+.idea/
+
+# macOS / iOS
+**/DerivedData/
+**/Pods/
+**/.symlinks/
+
+# Android
+**/android/.gradle
+**/android/captures/
+**/android/local.properties
+**/android/**/GeneratedPluginRegistrant.java

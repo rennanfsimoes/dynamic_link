@@ -1,0 +1,76 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: dynamic-link-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: hasura
+      POSTGRES_PASSWORD: hasura
+      POSTGRES_DB: dynamic_link
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U hasura -d dynamic_link']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  hasura:
+    image: hasura/graphql-engine:v2.36.0
+    container_name: dynamic-link-hasura
+    restart: unless-stopped
+    ports:
+      - '8080:8080'
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      HASURA_GRAPHQL_DATABASE_URL: postgres://hasura:hasura@postgres:5432/dynamic_link
+      HASURA_GRAPHQL_ENABLE_CONSOLE: 'true'
+      HASURA_GRAPHQL_DEV_MODE: 'true'
+      HASURA_GRAPHQL_ENABLED_LOG_TYPES: startup, http-log, webhook-log, websocket-log, query-log
+      HASURA_GRAPHQL_ADMIN_SECRET: ${HASURA_GRAPHQL_ADMIN_SECRET:-myadminsecretkey}
+      HASURA_GRAPHQL_UNAUTHORIZED_ROLE: anonymous
+      HASURA_GRAPHQL_METADATA_DATABASE_URL: postgres://hasura:hasura@postgres:5432/dynamic_link
+      FUNCTIONS_URL: ${FUNCTIONS_URL:-http://functions:5001/dynamic-link-fe/us-central1}
+      HASURA_EVENT_SECRET: ${HASURA_EVENT_SECRET:-8XGb8K7V3pmNVB5AKrAAUe49mVpV9VnyBRuwobs8nhaNndo4FbaoCvpTLYZ9Pcr5}
+    volumes:
+      - ./apps/hasura/src/migrations:/hasura-migrations
+      - ./apps/hasura/src/metadata:/hasura-metadata
+
+  functions:
+    build:
+      context: .
+      dockerfile: apps/functions/Dockerfile
+    container_name: dynamic-link-functions
+    restart: unless-stopped
+    ports:
+      - '5001:5001'
+    depends_on:
+      - postgres
+      - hasura
+    environment:
+      # Firebase project configuration
+      GCLOUD_PROJECT: ${GCLOUD_PROJECT:-dynamic-link-fe}
+      FIREBASE_CONFIG: ${FIREBASE_CONFIG:-}
+      # Hasura configuration
+      HASURA_GRAPHQL_ENDPOINT: ${HASURA_GRAPHQL_ENDPOINT:-http://hasura:8080}
+      WEBHOOK_PROCESS_INLINE: ${WEBHOOK_PROCESS_INLINE:-true}
+      HASURA_GRAPHQL_ADMIN_SECRET: ${HASURA_GRAPHQL_ADMIN_SECRET:-myadminsecretkey}
+      # Stripe configuration
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      # Hasura event secret
+      HASURA_EVENT_SECRET: ${HASURA_EVENT_SECRET:-8XGb8K7V3pmNVB5AKrAAUe49mVpV9VnyBRuwobs8nhaNndo4FbaoCvpTLYZ9Pcr5}
+      # Node environment
+      NODE_ENV: ${NODE_ENV:-development}
+    volumes:
+      # Mount firebase.json for configuration
+      - ./firebase.json:/app/firebase.json:ro
+
+volumes:
+  postgres_data:
