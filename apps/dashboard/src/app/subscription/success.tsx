@@ -34,6 +34,7 @@ export const SubscriptionSuccess = () => {
         });
         pollCount++;
       } catch (err) {
+        if (err instanceof Error && err.name === 'AbortError') return;
         console.error('Error polling for subscription', err);
       }
     };
