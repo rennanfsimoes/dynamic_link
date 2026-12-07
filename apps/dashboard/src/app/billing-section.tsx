@@ -11,10 +11,10 @@ export function BillingSection() {
     return (
       <Link
         to="/dashboard/subscription"
-        className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-3.5 py-2 rounded-xl text-xs lg:text-sm font-medium transition flex items-center gap-1.5 shadow-lg shadow-blue-500/25"
+        className="px-3.5 py-2 text-sm font-medium text-amber-400 hover:text-amber-300 rounded-lg border border-amber-500/25 hover:bg-amber-500/10 transition-colors duration-150 flex items-center gap-1.5 whitespace-nowrap shrink-0"
       >
         <CreditCard size={15} />
-        Subscribe
+        Assinar Plano
       </Link>
     );
   }
@@ -22,11 +22,12 @@ export function BillingSection() {
   return (
     <div className="relative">
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 text-gray-300 hover:text-white transition text-xs lg:text-sm bg-white/5 hover:bg-white/10 px-3.5 py-2 rounded-xl border border-white/10"
+        className="flex items-center gap-2 text-neutral-300 hover:text-white transition-colors duration-150 text-sm hover:bg-[#1E1E1E] px-3.5 py-2 rounded-lg border border-white/[0.1] whitespace-nowrap shrink-0"
       >
-        <CreditCard size={15} className="text-blue-400" />
-        <span className="hidden sm:inline font-medium">
+        <CreditCard size={15} className="text-[#0EA5E9]" />
+        <span className="hidden lg:inline font-medium">
           {subscription?.plan?.name || 'Active Plan'}
         </span>
         <ChevronDown
