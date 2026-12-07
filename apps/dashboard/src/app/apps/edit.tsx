@@ -138,16 +138,19 @@ export const EditApp = () => {
   const limitMessage = getPlanLimitMessage(limitCheck);
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Edit App</h1>
+    <div className="py-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto space-y-8 text-white">
+      <div>
+        <h1 className="text-3xl font-extrabold text-white tracking-tight">Edit App</h1>
+        <p className="text-sm text-gray-400 mt-1">Gerencie as configurações do seu aplicativo e plataformas</p>
+      </div>
 
-      <div className="space-y-6">
+      <div className="space-y-8">
         <form
           onSubmit={handleSubmit}
-          className="bg-white rounded-lg shadow-md p-6"
+          className="rounded-3xl bg-[#121212] border border-white/10 p-8 shadow-2xl space-y-6"
         >
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
               App Name *
             </label>
             <input
@@ -156,13 +159,13 @@ export const EditApp = () => {
               onChange={(e) =>
                 setFormData({ ...formData, name: e.target.value })
               }
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
               required
             />
           </div>
 
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
               Slug *
             </label>
             <input
@@ -174,14 +177,14 @@ export const EditApp = () => {
                   slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
                 })
               }
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition font-mono"
               required
               pattern="[a-z0-9-]+"
             />
           </div>
 
-          <div className="mb-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+          <div>
+            <label className="block text-sm font-medium text-gray-300 mb-2">
               Description
             </label>
             <textarea
@@ -190,7 +193,7 @@ export const EditApp = () => {
                 setFormData({ ...formData, description: e.target.value })
               }
               rows={4}
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
             />
           </div>
 
@@ -212,41 +215,41 @@ export const EditApp = () => {
             )}
           {(portalDomainValue(formData.dynamic_link_domain) || null) !==
             savedDomain && (
-            <p className="mb-4 text-sm text-gray-600">
+            <p className="text-sm text-gray-400">
               {portalDomainValue(formData.dynamic_link_domain)
                 ? 'Salve o app para registrar este domínio e gerar as instruções de DNS.'
                 : 'Salve o app para remover o domínio do portal.'}
             </p>
           )}
 
-          <div className="mb-6">
-            <label className="flex items-center">
+          <div>
+            <label className="flex items-center gap-3 cursor-pointer">
               <input
                 type="checkbox"
                 checked={formData.is_active}
                 onChange={(e) =>
                   setFormData({ ...formData, is_active: e.target.checked })
                 }
-                className="mr-2"
+                className="h-4 w-4 rounded border-white/10 bg-white/5 text-blue-600 focus:ring-blue-500"
               />
-              <span className="text-sm font-medium text-gray-700">
+              <span className="text-sm font-medium text-gray-300">
                 Active
               </span>
             </label>
           </div>
 
-          <div className="flex gap-3">
+          <div className="flex gap-3 pt-2">
             <button
               type="submit"
               disabled={updating}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition disabled:opacity-50"
+              className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium px-5 py-3 rounded-xl text-sm shadow-lg shadow-blue-500/25 transition disabled:opacity-50"
             >
               {updating ? 'Updating...' : 'Update App'}
             </button>
             <button
               type="button"
               onClick={() => navigate('/dashboard/apps')}
-              className="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition"
+              className="bg-white/10 hover:bg-white/20 border border-white/10 text-white font-medium px-5 py-3 rounded-xl text-sm transition"
             >
               Cancel
             </button>
@@ -258,12 +261,12 @@ export const EditApp = () => {
         <AppPlatformForm appId={parseInt(id!)} />
 
         {/* Dynamic Links Section */}
-        <div className="bg-white rounded-lg shadow-md p-6">
-          <div className="flex justify-between items-center mb-4">
-            <h2 className="text-xl font-bold text-gray-900">Dynamic Links</h2>
+        <div className="rounded-3xl bg-[#121212] border border-white/10 p-8 shadow-2xl space-y-6">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-bold text-white">Dynamic Links</h2>
             <Link
               to={`/dashboard/dynamic-links/create?appId=${id}`}
-              className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-sm"
+              className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium px-4 py-2 rounded-xl text-sm shadow-lg shadow-blue-500/25 transition"
             >
               Create Dynamic Link
             </Link>
@@ -272,16 +275,16 @@ export const EditApp = () => {
           {/* Plan Limit Status */}
           {subscription && (
             <div
-              className={`mb-4 p-3 rounded-lg ${
+              className={`p-4 rounded-2xl border ${
                 limitCheck.canCreate
-                  ? 'bg-blue-50 border border-blue-200'
-                  : 'bg-red-50 border border-red-200'
+                  ? 'bg-blue-500/10 border-blue-500/30 text-blue-300'
+                  : 'bg-red-500/10 border-red-500/30 text-red-300'
               }`}
             >
-              <p className={`text-sm ${limitCheck.canCreate ? 'text-blue-800' : 'text-red-800'}`}>
+              <p className="text-sm">
                 <strong>Plan Limit:</strong> {limitMessage}
                 {limitCheck.maxAllowed !== Infinity && (
-                  <span className="ml-2">
+                  <span className="ml-2 font-mono">
                     ({limitCheck.currentCount} / {limitCheck.maxAllowed})
                   </span>
                 )}
@@ -290,13 +293,13 @@ export const EditApp = () => {
           )}
 
           {loadingLinks ? (
-            <p className="text-gray-600">Loading dynamic links...</p>
+            <p className="text-gray-400">Loading dynamic links...</p>
           ) : links.length === 0 ? (
             <div className="text-center py-8">
-              <p className="text-gray-600 mb-4">No dynamic links for this app yet.</p>
+              <p className="text-gray-400 text-sm mb-4">No dynamic links for this app yet.</p>
               <Link
                 to={`/dashboard/dynamic-links/create?appId=${id}`}
-                className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition inline-block"
+                className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-blue-500/25 transition"
               >
                 Create Your First Dynamic Link
               </Link>
@@ -306,40 +309,38 @@ export const EditApp = () => {
               {links.map((link) => (
                 <div
                   key={link.id}
-                  className="border border-gray-200 rounded-lg p-4 hover:shadow-md transition"
+                  className="bg-white/5 border border-white/5 rounded-2xl p-4 hover:border-white/20 transition flex justify-between items-start"
                 >
-                  <div className="flex justify-between items-start">
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2 mb-2">
-                        <h3 className="text-lg font-semibold text-gray-900">{link.name}</h3>
-                        <span className="text-sm text-gray-500">/{link.slug}</span>
-                      </div>
-                      <p className="text-sm text-gray-600 truncate" title={link.target_url}>
-                        {link.target_url}
-                      </p>
-                      <div className="flex gap-4 mt-2 text-xs text-gray-500">
-                        {link.expiration && (
-                          <span>Expires: {new Date(link.expiration).toLocaleDateString()}</span>
-                        )}
-                        {link.usage_limit && (
-                          <span>Limit: {link.usage_limit}</span>
-                        )}
-                      </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="text-base font-bold text-white">{link.name}</h3>
+                      <span className="text-xs font-mono text-blue-400">/{link.slug}</span>
                     </div>
-                    <div className="flex gap-2 ml-4">
-                      <Link
-                        to={`/dashboard/dynamic-links/edit/${link.id}`}
-                        className="bg-blue-600 text-white px-3 py-1 rounded text-sm hover:bg-blue-700 transition"
-                      >
-                        Edit
-                      </Link>
-                      <button
-                        onClick={() => handleDeleteLink(link.id)}
-                        className="bg-red-600 text-white px-3 py-1 rounded text-sm hover:bg-red-700 transition"
-                      >
-                        Delete
-                      </button>
+                    <p className="text-xs font-mono text-gray-300 truncate" title={link.target_url}>
+                      {link.target_url}
+                    </p>
+                    <div className="flex gap-4 mt-2 text-xs text-gray-400">
+                      {link.expiration && (
+                        <span>Expires: {new Date(link.expiration).toLocaleDateString()}</span>
+                      )}
+                      {link.usage_limit && (
+                        <span>Limit: {link.usage_limit}</span>
+                      )}
                     </div>
+                  </div>
+                  <div className="flex gap-2 ml-4">
+                    <Link
+                      to={`/dashboard/dynamic-links/edit/${link.id}`}
+                      className="bg-white/10 hover:bg-white/20 border border-white/10 text-white px-3 py-1.5 rounded-xl text-xs font-medium transition"
+                    >
+                      Edit
+                    </Link>
+                    <button
+                      onClick={() => handleDeleteLink(link.id)}
+                      className="bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 px-3 py-1.5 rounded-xl text-xs font-medium transition"
+                    >
+                      Delete
+                    </button>
                   </div>
                 </div>
               ))}

@@ -14,24 +14,21 @@ export function PlanDetailsComponent() {
 
   if (!hasActivePlan || !subscription) {
     return (
-      <div className="bg-white rounded-lg shadow-md p-6">
-        <div className="text-center">
-          <AlertCircle className="mx-auto h-12 w-12 text-orange-500 mb-4" />
-          <h3 className="text-lg font-semibold text-gray-900 mb-2">
-            No Active Plan
-          </h3>
-          <p className="text-gray-600 mb-4">
-            You don't have an active subscription plan. Subscribe to start using
-            all features.
-          </p>
-          <Link
-            to="/dashboard/subscription"
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition inline-flex items-center gap-2"
-          >
-            <CreditCard size={16} />
-            Choose a Plan
-          </Link>
-        </div>
+      <div className="rounded-3xl bg-[#121212] border border-white/10 p-8 shadow-2xl text-center">
+        <AlertCircle className="mx-auto h-12 w-12 text-orange-400 mb-4" />
+        <h3 className="text-xl font-bold text-white mb-2">
+          Nenhum plano ativo
+        </h3>
+        <p className="text-gray-400 mb-6 text-sm">
+          Você não possui uma assinatura ativa. Escolha um plano para desbloquear todos os recursos.
+        </p>
+        <Link
+          to="/dashboard/subscription"
+          className="inline-flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium px-6 py-3 rounded-xl shadow-lg shadow-blue-500/25 transition"
+        >
+          <CreditCard size={18} />
+          Escolher Plano
+        </Link>
       </div>
     );
   }
@@ -47,128 +44,119 @@ export function PlanDetailsComponent() {
   );
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
-      <div className="flex items-center justify-between mb-6">
-        <div className="flex items-center gap-3">
+    <div className="rounded-3xl bg-[#121212] border border-white/10 p-8 shadow-2xl relative overflow-hidden space-y-8">
+      <div className="absolute top-0 right-0 -mt-12 -mr-12 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none" />
+
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-white/10">
+        <div className="flex items-center gap-4">
           <div
-            className={`p-2 rounded-full ${
-              isValid ? 'bg-green-100' : 'bg-red-100'
+            className={`p-3 rounded-2xl border ${
+              isValid ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400' : 'bg-red-500/10 border-red-500/30 text-red-400'
             }`}
           >
             {isValid ? (
-              <CheckCircle className="h-6 w-6 text-green-600" />
+              <CheckCircle className="h-6 w-6" />
             ) : (
-              <AlertCircle className="h-6 w-6 text-red-600" />
+              <AlertCircle className="h-6 w-6" />
             )}
           </div>
           <div>
-            <h3 className="text-xl font-semibold text-gray-900">
+            <h3 className="text-2xl font-bold text-white">
               {plan?.name}
             </h3>
-            <p className="text-sm text-gray-600">
-              {isValid ? 'Active Plan' : 'Expired Plan'}
+            <p className="text-sm text-gray-400">
+              {isValid ? 'Plano Ativo' : 'Plano Expirado'}
             </p>
           </div>
         </div>
 
-        <div className="text-right">
-          <div className="text-2xl font-bold text-gray-900">
+        <div className="text-left sm:text-right">
+          <div className="text-3xl font-extrabold text-white">
             {plan
               ? `${plan.currency.toUpperCase()} ${(plan.monthly_cost_cents / 100).toFixed(2)}`
               : '0.00'}
           </div>
-          <div className="text-sm text-gray-600">
-            per {plan?.interval || 'month'}
+          <div className="text-sm text-gray-400">
+            por {plan?.interval || 'mês'}
           </div>
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
         <div className="space-y-4">
-          <h4 className="font-semibold text-gray-900 mb-3">Plan Features</h4>
+          <h4 className="font-semibold text-gray-300 text-sm uppercase tracking-wider mb-4">Recursos do Plano</h4>
 
-          <div className="flex items-center gap-3">
-            <Layers className="h-5 w-5 text-blue-600" />
+          <div className="flex items-center gap-3.5 bg-white/5 border border-white/5 rounded-2xl p-4">
+            <div className="p-2 rounded-xl bg-blue-500/10 text-blue-400">
+              <Layers size={20} />
+            </div>
             <div>
-              <span className="font-medium">Max Apps:</span>
-              <span className="ml-2 text-gray-600">
+              <p className="text-xs text-gray-400">Máximo de Apps</p>
+              <p className="text-base font-semibold text-white">
                 {plan?.max_apps || 0}
-              </span>
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Link2 className="h-5 w-5 text-blue-600" />
+          <div className="flex items-center gap-3.5 bg-white/5 border border-white/5 rounded-2xl p-4">
+            <div className="p-2 rounded-xl bg-indigo-500/10 text-indigo-400">
+              <Link2 size={20} />
+            </div>
             <div>
-              <span className="font-medium">Max Dynamic Links:</span>
-              <span className="ml-2 text-gray-600">
-                {plan?.max_dynamic_links_per_month ?? 'Unlimited'}
-              </span>
+              <p className="text-xs text-gray-400">Dynamic Links</p>
+              <p className="text-base font-semibold text-white">
+                {plan?.max_dynamic_links_per_month ?? 'Ilimitado'}
+              </p>
             </div>
           </div>
-
         </div>
 
         <div className="space-y-4">
-          <h4 className="font-semibold text-gray-900 mb-3">
-            Subscription Details
+          <h4 className="font-semibold text-gray-300 text-sm uppercase tracking-wider mb-4">
+            Detalhes da Assinatura
           </h4>
 
-          <div className="flex items-center gap-3">
-            <CreditCard className="h-5 w-5 text-gray-600" />
+          <div className="flex items-center gap-3.5 bg-white/5 border border-white/5 rounded-2xl p-4">
+            <div className="p-2 rounded-xl bg-white/10 text-gray-300">
+              <CreditCard size={20} />
+            </div>
             <div>
-              <span className="font-medium">Subscription ID:</span>
-              <span className="ml-2 text-gray-600 font-mono text-sm">
-                {subscription.stripe_subscription_id.slice(0, 8)}...
-              </span>
+              <p className="text-xs text-gray-400">ID da Assinatura</p>
+              <p className="text-sm font-mono font-semibold text-white">
+                {subscription.stripe_subscription_id.slice(0, 16)}...
+              </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Calendar className="h-5 w-5 text-gray-600" />
-            <div>
-              <span className="font-medium">Renews:</span>
-              <span className="ml-2 text-gray-600">
-                {new Date(subscription.current_period_end).toLocaleDateString()}
-              </span>
+          <div className="flex items-center gap-3.5 bg-white/5 border border-white/5 rounded-2xl p-4">
+            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400">
+              <Calendar size={20} />
             </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <Calendar className="h-5 w-5 text-gray-600" />
             <div>
-              <span className="font-medium">Days Remaining:</span>
-              <span
-                className={`ml-2 font-medium ${
-                  daysUntilExpiry > 7
-                    ? 'text-green-600'
-                    : daysUntilExpiry > 0
-                    ? 'text-orange-600'
-                    : 'text-red-600'
-                }`}
-              >
-                {daysUntilExpiry > 0 ? `${daysUntilExpiry} days` : 'Expired'}
-              </span>
+              <p className="text-xs text-gray-400">Renovação / Vencimento</p>
+              <p className="text-sm font-semibold text-white">
+                {new Date(subscription.current_period_end).toLocaleDateString('pt-BR')} ({daysUntilExpiry > 0 ? `${daysUntilExpiry} dias restantes` : 'Expirado'})
+              </p>
             </div>
           </div>
         </div>
       </div>
 
-      <div className="pt-4 border-t border-gray-200">
+      <div className="pt-6 border-t border-white/10">
         <div className="flex flex-col sm:flex-row gap-3">
           <Link
             to="/dashboard/billing"
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition text-center"
+            className="flex-1 bg-white/10 hover:bg-white/20 text-white font-medium px-5 py-3 rounded-xl text-sm transition border border-white/10 text-center"
           >
-            Manage Subscription
+            Gerenciar Assinatura
           </Link>
 
           {!isValid && (
             <Link
               to="/dashboard/subscription"
-              className="bg-red-600 text-white px-4 py-2 rounded-lg hover:bg-red-700 transition text-center"
+              className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium px-5 py-3 rounded-xl text-sm shadow-lg shadow-blue-500/25 transition text-center"
             >
-              Assinar novamente
+              Renovar Assinatura
             </Link>
           )}
         </div>

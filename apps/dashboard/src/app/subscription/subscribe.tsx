@@ -26,17 +26,17 @@ export const Subscribe = () => {
 
   if (hasActivePlan) {
     return (
-      <section className="py-16">
-        <div className="max-w-xl mx-auto px-6 text-center">
-          <h2 className="text-2xl font-bold text-gray-900 mb-4">
+      <section className="py-16 px-4">
+        <div className="max-w-xl mx-auto bg-[#121212] border border-white/10 rounded-3xl p-8 shadow-2xl text-center space-y-6">
+          <h2 className="text-2xl font-bold text-white mb-2">
             Assinatura ativa
           </h2>
-          <p className="text-gray-600 mb-6">
-            Você já tem o plano. Faturas e cartão ficam no billing.
+          <p className="text-gray-400 text-sm mb-6">
+            Você já possui um plano ativo. Faturas e métodos de pagamento podem ser gerenciados no billing.
           </p>
           <Link
             to="/dashboard/billing"
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+            className="inline-flex items-center justify-center bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium px-6 py-3 rounded-xl shadow-lg shadow-blue-500/25 transition"
           >
             Abrir billing
           </Link>
@@ -46,14 +46,14 @@ export const Subscribe = () => {
   }
 
   if (subscribeTo || loading || !plan) {
-    return <p>Processando sua assinatura...</p>;
+    return <div className="py-24 text-center text-gray-400">Processando sua assinatura...</div>;
   }
 
   return (
-    <section className="py-16">
-      <div className="max-w-6xl mx-auto px-6">
-        <h2 className="text-3xl font-bold text-center mb-12 text-gray-900">
-          Plano
+    <section className="py-16 px-4">
+      <div className="max-w-6xl mx-auto">
+        <h2 className="text-3xl font-extrabold text-center mb-12 text-white tracking-tight">
+          Escolha seu Plano
         </h2>
         <PlanCard plan={plan} />
       </div>

@@ -252,6 +252,7 @@ export function ProfilePage() {
                 value={form.date_of_birth}
                 max={latestBirthDateForAge(MIN_AGE)}
                 onChange={handleChange}
+                style={{ colorScheme: 'dark' }}
                 aria-invalid={Boolean(errors.date_of_birth)}
                 className={`w-full pl-10 pr-4 py-3 bg-white/5 border rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition ${
                   errors.date_of_birth ? 'border-red-500' : 'border-white/10'

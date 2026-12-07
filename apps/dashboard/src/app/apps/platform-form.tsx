@@ -95,13 +95,13 @@ export const AppPlatformForm = ({ appId }: { appId: number }) => {
   };
 
   return (
-    <div className="bg-white rounded-lg shadow-md p-6">
-      <h2 className="text-xl font-bold text-gray-900 mb-4">App Platforms</h2>
+    <div className="rounded-3xl bg-[#121212] border border-white/10 p-8 shadow-2xl space-y-6 text-white">
+      <h2 className="text-xl font-bold text-white mb-2">App Platforms</h2>
 
-      <form onSubmit={handleSubmit} className="mb-6">
+      <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-gray-300 mb-2">
               Platform *
             </label>
             <select
@@ -109,16 +109,16 @@ export const AppPlatformForm = ({ appId }: { appId: number }) => {
               onChange={(e) =>
                 setFormData({ ...formData, platform: e.target.value })
               }
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
               required
             >
-              <option value="android">Android</option>
-              <option value="ios">iOS</option>
+              <option value="android" className="bg-[#121212] text-white">Android</option>
+              <option value="ios" className="bg-[#121212] text-white">iOS</option>
             </select>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-gray-300 mb-2">
               Package Name / Bundle ID *
             </label>
             <input
@@ -127,14 +127,15 @@ export const AppPlatformForm = ({ appId }: { appId: number }) => {
               onChange={(e) =>
                 setFormData({ ...formData, package_name: e.target.value })
               }
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition font-mono text-xs"
               required
+              placeholder="com.example.app"
             />
           </div>
 
           {formData.platform === 'android' && (
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="block text-sm font-medium text-gray-300 mb-2">
                 SHA256 Certificate Fingerprint *
               </label>
               <input
@@ -146,8 +147,9 @@ export const AppPlatformForm = ({ appId }: { appId: number }) => {
                     android_sha256_cert_fingerprint: e.target.value,
                   })
                 }
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition font-mono text-xs"
                 required
+                placeholder="AA:BB:CC..."
               />
             </div>
           )}
@@ -155,7 +157,7 @@ export const AppPlatformForm = ({ appId }: { appId: number }) => {
           {formData.platform === 'ios' && (
             <>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-300 mb-2">
                   iOS Bundle ID *
                 </label>
                 <input
@@ -164,12 +166,12 @@ export const AppPlatformForm = ({ appId }: { appId: number }) => {
                   onChange={(e) =>
                     setFormData({ ...formData, ios_bundle_id: e.target.value })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition font-mono text-xs"
                   required
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
+                <label className="block text-sm font-medium text-gray-300 mb-2">
                   Apple App Team ID *
                 </label>
                 <input
@@ -181,7 +183,7 @@ export const AppPlatformForm = ({ appId }: { appId: number }) => {
                       apple_app_team_id: e.target.value,
                     })
                   }
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition font-mono text-xs"
                   required
                 />
               </div>
@@ -189,7 +191,7 @@ export const AppPlatformForm = ({ appId }: { appId: number }) => {
           )}
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
+            <label className="block text-sm font-medium text-gray-300 mb-2">
               {formData.platform === 'android'
                 ? 'Play Store Link *'
                 : 'App Store Link *'}
@@ -212,16 +214,17 @@ export const AppPlatformForm = ({ appId }: { appId: number }) => {
                       ios_store_link: e.target.value,
                     })
               }
-              className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
               required
+              placeholder="https://play.google.com/..."
             />
           </div>
         </div>
 
-        <div className="flex gap-3 mt-4">
+        <div className="flex gap-3 pt-2">
           <button
             type="submit"
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition"
+            className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-blue-500/25 transition"
           >
             {editingId ? 'Update Platform' : 'Add Platform'}
           </button>
@@ -232,7 +235,7 @@ export const AppPlatformForm = ({ appId }: { appId: number }) => {
                 setEditingId(null);
                 setFormData(emptyPlatform);
               }}
-              className="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition"
+              className="bg-white/10 hover:bg-white/20 border border-white/10 text-white font-medium px-5 py-2.5 rounded-xl text-sm transition"
             >
               Cancel
             </button>
@@ -241,32 +244,32 @@ export const AppPlatformForm = ({ appId }: { appId: number }) => {
       </form>
 
       {platforms.length > 0 && (
-        <div className="mt-6">
-          <h3 className="text-lg font-semibold text-gray-900 mb-3">
+        <div className="mt-8 pt-6 border-t border-white/10">
+          <h3 className="text-lg font-bold text-white mb-4">
             Existing Platforms
           </h3>
-          <div className="space-y-2">
+          <div className="space-y-3">
             {platforms.map((platform) => (
               <div
                 key={platform.id}
-                className="flex justify-between items-center p-3 bg-gray-50 rounded-lg"
+                className="flex justify-between items-center p-4 bg-white/5 border border-white/5 rounded-2xl"
               >
                 <div>
-                  <span className="font-medium capitalize">{platform.platform}</span>
-                  <span className="text-sm text-gray-600 ml-2">
-                    - {platform.package_name}
+                  <span className="font-bold uppercase text-blue-400">{platform.platform}</span>
+                  <span className="text-sm text-gray-300 ml-2 font-mono">
+                    {platform.package_name}
                   </span>
                 </div>
                 <div className="flex gap-2">
                   <button
                     onClick={() => handleEdit(platform)}
-                    className="text-blue-600 hover:text-blue-700 text-sm"
+                    className="text-blue-400 hover:text-blue-300 text-xs font-medium px-3 py-1.5 rounded-lg bg-blue-500/10 border border-blue-500/20 transition"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDelete(platform.id)}
-                    className="text-red-600 hover:text-red-700 text-sm"
+                    className="text-red-400 hover:text-red-300 text-xs font-medium px-3 py-1.5 rounded-lg bg-red-500/10 border border-red-500/20 transition"
                   >
                     Delete
                   </button>
@@ -278,5 +281,5 @@ export const AppPlatformForm = ({ appId }: { appId: number }) => {
       )}
     </div>
   );
-}
+};
 

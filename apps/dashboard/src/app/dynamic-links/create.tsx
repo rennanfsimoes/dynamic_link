@@ -110,42 +110,46 @@ export const CreateDynamicLink = () => {
   const limitMessage = getPlanLimitMessage(limitCheck);
 
   return (
-    <div className="p-6 max-w-2xl mx-auto">
-      <h1 className="text-2xl font-bold text-gray-900 mb-6">Create New Dynamic Link</h1>
+    <div className="py-12 px-4 sm:px-6 lg:px-8 max-w-2xl mx-auto space-y-8 text-white">
+      <div>
+        <h1 className="text-3xl font-extrabold text-white tracking-tight">Create New Dynamic Link</h1>
+        <p className="text-sm text-gray-400 mt-1">Configure o redirecionamento inteligente e parâmetros do link</p>
+      </div>
 
       {/* Plan Limit Warning */}
       {subscription && !limitCheck.canCreate && (
-        <div className="mb-6 p-4 rounded-lg bg-red-50 border border-red-200">
-          <p className="text-sm text-red-800">
+        <div className="p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-300">
+          <p className="text-sm">
             <strong>Limit Reached:</strong> {limitMessage}
           </p>
         </div>
       )}
 
       {subscription && limitCheck.canCreate && limitCheck.maxAllowed !== Infinity && (
-        <div className="mb-6 p-4 rounded-lg bg-blue-50 border border-blue-200">
-          <p className="text-sm text-blue-800">
+        <div className="p-4 rounded-2xl bg-blue-500/10 border border-blue-500/30 text-blue-300">
+          <p className="text-sm">
             <strong>Plan Limit:</strong> {limitMessage}
           </p>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="bg-white rounded-lg shadow-md p-6">
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+      <form onSubmit={handleSubmit} className="rounded-3xl bg-[#121212] border border-white/10 p-8 shadow-2xl space-y-6">
+        <div>
+          <label className="block text-sm font-medium text-gray-300 mb-2">
             Name *
           </label>
           <input
             type="text"
             value={formData.name}
             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
             required
+            placeholder="Nome do link"
           />
         </div>
 
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+        <div>
+          <label className="block text-sm font-medium text-gray-300 mb-2">
             Slug *
           </label>
           <input
@@ -157,17 +161,18 @@ export const CreateDynamicLink = () => {
                 slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '-'),
               })
             }
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition font-mono"
             required
             pattern="[a-z0-9-]+"
+            placeholder="ex: promo-2026"
           />
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-gray-400 mt-1.5">
             Only lowercase letters, numbers, and hyphens allowed
           </p>
         </div>
 
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+        <div>
+          <label className="block text-sm font-medium text-gray-300 mb-2">
             Target URL *
           </label>
           <input
@@ -176,14 +181,14 @@ export const CreateDynamicLink = () => {
             onChange={(e) =>
               setFormData({ ...formData, target_url: e.target.value })
             }
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
             required
             placeholder="https://example.com"
           />
         </div>
 
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+        <div>
+          <label className="block text-sm font-medium text-gray-300 mb-2">
             App *
           </label>
           <select
@@ -191,28 +196,28 @@ export const CreateDynamicLink = () => {
             onChange={(e) =>
               setFormData({ ...formData, app_id: parseInt(e.target.value) })
             }
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
             required
             disabled={appsLoading && apps.length === 0}
           >
-            <option value="">
+            <option value="" className="bg-[#121212] text-white">
               {appsLoading && apps.length === 0 ? 'Loading apps...' : 'Select an app'}
             </option>
             {apps.map((app) => (
-              <option key={app.id} value={app.id}>
+              <option key={app.id} value={app.id} className="bg-[#121212] text-white">
                 {app.name}
               </option>
             ))}
           </select>
           {appsError && apps.length === 0 && (
-            <p className="text-xs text-red-600 mt-1">
+            <p className="text-xs text-red-400 mt-1.5">
               Could not load your apps. Refresh the page and try again.
             </p>
           )}
         </div>
 
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+        <div>
+          <label className="block text-sm font-medium text-gray-300 mb-2">
             Platform Overrides (JSON)
           </label>
           <textarea
@@ -221,22 +226,22 @@ export const CreateDynamicLink = () => {
               setFormData({ ...formData, platform_overrides: e.target.value });
               validateJson(e.target.value);
             }}
-            rows={6}
-            className={`w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono text-sm ${
-              jsonError ? 'border-red-300' : 'border-gray-300'
+            rows={5}
+            className={`w-full px-4 py-3 bg-white/5 border rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition font-mono text-xs ${
+              jsonError ? 'border-red-500' : 'border-white/10'
             }`}
             placeholder='{"android": {"deep_link": "..."}, "ios": {"deep_link": "..."}}'
           />
           {jsonError && (
-            <p className="text-xs text-red-600 mt-1">{jsonError}</p>
+            <p className="text-xs text-red-400 mt-1.5">{jsonError}</p>
           )}
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-gray-400 mt-1.5">
             Optional JSON object for platform-specific overrides
           </p>
         </div>
 
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+        <div>
+          <label className="block text-sm font-medium text-gray-300 mb-2">
             Expiration
           </label>
           <input
@@ -245,12 +250,13 @@ export const CreateDynamicLink = () => {
             onChange={(e) =>
               setFormData({ ...formData, expiration: e.target.value })
             }
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            style={{ colorScheme: 'dark' }}
+            className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
           />
         </div>
 
-        <div className="mb-6">
-          <label className="block text-sm font-medium text-gray-700 mb-2">
+        <div>
+          <label className="block text-sm font-medium text-gray-300 mb-2">
             Usage Limit
           </label>
           <input
@@ -260,17 +266,17 @@ export const CreateDynamicLink = () => {
               setFormData({ ...formData, usage_limit: e.target.value })
             }
             min="1"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
             placeholder="Maximum number of uses"
           />
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-gray-400 mt-1.5">
             Optional maximum number of times this link can be used
           </p>
         </div>
 
         {formData.slug && (
-          <div className="mb-6">
-            <p className="text-sm font-medium text-gray-700 mb-2">QR code</p>
+          <div className="bg-[#0B0B0B] border border-white/5 rounded-2xl p-4">
+            <p className="text-sm font-medium text-gray-300 mb-3">QR Code Preview</p>
             <LinkQr
               url={publicLinkUrl(
                 formData.slug,
@@ -281,18 +287,18 @@ export const CreateDynamicLink = () => {
           </div>
         )}
 
-        <div className="flex gap-3">
+        <div className="flex gap-3 pt-2">
           <button
             type="submit"
             disabled={loading || !limitCheck.canCreate}
-            className="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex-1 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium px-5 py-3 rounded-xl text-sm shadow-lg shadow-blue-500/25 transition disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {loading ? 'Creating...' : 'Create Dynamic Link'}
           </button>
           <button
             type="button"
             onClick={() => navigate('/dashboard/dynamic-links')}
-            className="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg hover:bg-gray-300 transition"
+            className="bg-white/10 hover:bg-white/20 border border-white/10 text-white font-medium px-5 py-3 rounded-xl text-sm transition"
           >
             Cancel
           </button>

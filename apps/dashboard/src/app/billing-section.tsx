@@ -11,9 +11,9 @@ export function BillingSection() {
     return (
       <Link
         to="/dashboard/subscription"
-        className="bg-orange-500 text-white px-3 py-1 rounded-lg hover:bg-orange-600 transition flex items-center gap-2"
+        className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white px-3.5 py-2 rounded-xl text-xs lg:text-sm font-medium transition flex items-center gap-1.5 shadow-lg shadow-blue-500/25"
       >
-        <CreditCard size={16} />
+        <CreditCard size={15} />
         Subscribe
       </Link>
     );
@@ -23,77 +23,78 @@ export function BillingSection() {
     <div className="relative">
       <button
         onClick={() => setIsOpen(!isOpen)}
-        className="flex items-center gap-2 text-gray-700 hover:text-blue-600 transition"
+        className="flex items-center gap-2 text-gray-300 hover:text-white transition text-xs lg:text-sm bg-white/5 hover:bg-white/10 px-3.5 py-2 rounded-xl border border-white/10"
       >
-        <CreditCard size={16} />
-        <span className="hidden sm:inline">
+        <CreditCard size={15} className="text-blue-400" />
+        <span className="hidden sm:inline font-medium">
           {subscription?.plan?.name || 'Active Plan'}
         </span>
         <ChevronDown
-          size={16}
+          size={14}
           className={`transition ${isOpen ? 'rotate-180' : ''}`}
         />
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 bg-white rounded-lg shadow-lg border border-gray-200 z-50">
-          <div className="p-4">
-            <h3 className="font-semibold text-gray-900 mb-3">Current Plan</h3>
-
-            {subscription?.plan && (
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Plan:</span>
-                  <span className="font-medium">{subscription.plan.name}</span>
-                </div>
-
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Price:</span>
-                  <span className="font-medium">
-                    {subscription.plan.currency.toUpperCase()}{' '}
-                    {(subscription.plan.monthly_cost_cents / 100).toFixed(2)}
-                    /month
-                  </span>
-                </div>
-
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Max Apps:</span>
-                  <span className="font-medium">
-                    {subscription.plan.max_apps}
-                  </span>
-                </div>
-
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">
-                    Max Dynamic Links:
-                  </span>
-                  <span className="font-medium">
-                    {subscription.plan.max_dynamic_links_per_month ??
-                      'Unlimited'}
-                  </span>
-                </div>
-
-                <div className="flex justify-between items-center">
-                  <span className="text-sm text-gray-600">Renews:</span>
-                  <span className="font-medium">
-                    {new Date(
-                      subscription.current_period_end
-                    ).toLocaleDateString()}
-                  </span>
-                </div>
-
-                <div className="pt-3 border-t border-gray-200">
-                  <Link
-                    to="/dashboard/billing"
-                    className="text-blue-600 hover:text-blue-700 text-sm font-medium"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    Manage Subscription
-                  </Link>
-                </div>
-              </div>
-            )}
+        <div className="absolute right-0 mt-2 w-80 bg-[#121212] rounded-2xl shadow-2xl border border-white/10 z-50 p-6 text-white space-y-4">
+          <div className="flex items-center justify-between pb-3 border-b border-white/10">
+            <h3 className="font-bold text-white text-base">Current Plan</h3>
+            <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">Active</span>
           </div>
+
+          {subscription?.plan && (
+            <div className="space-y-3 text-sm">
+              <div className="flex justify-between items-center">
+                <span className="text-gray-400">Plan:</span>
+                <span className="font-semibold text-white">{subscription.plan.name}</span>
+              </div>
+
+              <div className="flex justify-between items-center">
+                <span className="text-gray-400">Price:</span>
+                <span className="font-semibold text-white font-mono">
+                  {subscription.plan.currency.toUpperCase()}{' '}
+                  {(subscription.plan.monthly_cost_cents / 100).toFixed(2)}
+                  /mês
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center">
+                <span className="text-gray-400">Max Apps:</span>
+                <span className="font-semibold text-white">
+                  {subscription.plan.max_apps}
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center">
+                <span className="text-gray-400">
+                  Max Dynamic Links:
+                </span>
+                <span className="font-semibold text-white">
+                  {subscription.plan.max_dynamic_links_per_month ??
+                    'Unlimited'}
+                </span>
+              </div>
+
+              <div className="flex justify-between items-center">
+                <span className="text-gray-400">Renews:</span>
+                <span className="font-semibold text-white">
+                  {new Date(
+                    subscription.current_period_end
+                  ).toLocaleDateString()}
+                </span>
+              </div>
+
+              <div className="pt-3 border-t border-white/10">
+                <Link
+                  to="/dashboard/billing"
+                  className="text-blue-400 hover:text-blue-300 text-sm font-medium inline-flex items-center gap-1"
+                  onClick={() => setIsOpen(false)}
+                >
+                  Manage Subscription &rarr;
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

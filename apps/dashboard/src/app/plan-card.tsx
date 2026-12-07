@@ -10,16 +10,16 @@ export function PlanCard({ plan }: { plan: Plan }) {
   });
 
   return (
-    <div className="bg-white rounded-2xl shadow p-6 flex flex-col max-w-md mx-auto">
-      <h3 className="text-xl font-semibold text-gray-900">{plan.name}</h3>
-      <div className="text-3xl font-bold my-4">
+    <div className="rounded-2xl bg-[#121212] border border-white/10 p-6 flex flex-col max-w-md mx-auto shadow-xl text-white">
+      <h3 className="text-xl font-bold text-white">{plan.name}</h3>
+      <div className="text-3xl font-extrabold my-4 text-white">
         {price}
-        <span className="text-lg">/{plan.interval || 'mês'}</span>
+        <span className="text-sm font-normal text-gray-400">/{plan.interval || 'mês'}</span>
       </div>
-      <ul className="text-gray-600 flex-1 space-y-2">
-        <li>✔ Até {plan.max_apps} apps</li>
-        <li>
-          ✔{' '}
+      <ul className="text-gray-300 flex-1 space-y-2.5 text-sm mb-6">
+        <li className="flex items-center gap-2">✓ Até {plan.max_apps} apps</li>
+        <li className="flex items-center gap-2">
+          ✓{' '}
           {plan.max_dynamic_links_per_month == null
             ? 'Dynamic links ilimitados'
             : `Até ${plan.max_dynamic_links_per_month} dynamic links por mês`}
@@ -31,7 +31,7 @@ export function PlanCard({ plan }: { plan: Plan }) {
             ? `/dashboard/subscription?subscribeTo=${plan.id}`
             : `/login?subscribeTo=${plan.id}`
         }
-        className="mt-6 bg-blue-600 text-white px-4 py-2 rounded-lg text-center hover:bg-blue-700 transition"
+        className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-medium px-4 py-3 rounded-xl text-center shadow-lg shadow-blue-500/25 transition"
       >
         Assinar
       </Link>
